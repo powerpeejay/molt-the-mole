@@ -181,7 +181,7 @@ function getScrollSpeed(score) { return Math.min(5.0, 2.5 + score * 0.04); }</co
   return p;
 }</code></pre>
 
-  <p>Der Kniff ist nicht die Interpolation, sondern die Disziplin: <em>Keine</em> Zeichenfunktion darf eine Farbe hart codieren. Alles fragt seine Rolle ab — <code>palette.ground</code>, <code>palette.particle</code>, <code>palette.obstacleLED</code> — und weiß nichts von Jahreszeiten. Dadurch wandert buchstäblich jedes Element gleichzeitig durch den Farbraum, vom Himmelsverlauf bis zu den Blütenblättern der Hintergrundblumen, ohne eine Zeile Animationscode. Die komplette technische Aufschlüsselung inklusive des Slot-Hash-Tricks für die endlos scrollenden Wolken und Ostereier steht auf der <a href="technik.html">Technik-Seite</a>.</p>
+  <p>Der Kniff ist nicht die Interpolation, sondern die Disziplin: <em>Keine</em> Zeichenfunktion darf eine Farbe hart codieren. Alles fragt seine Rolle ab — <code>palette.ground</code>, <code>palette.particle</code>, <code>palette.obstacleLED</code> — und weiß nichts von Jahreszeiten. Dadurch wandert buchstäblich jedes Element gleichzeitig durch den Farbraum, vom Himmelsverlauf bis zu den Blütenblättern der Hintergrundblumen, ohne eine Zeile Animationscode. Das Paletten-System habe ich in einem <a href="farbpaletten-interpolation.html">eigenen Deep-Dive</a> komplett zerlegt; der Slot-Hash-Trick für die endlos scrollenden Wolken und Ostereier steht auf der <a href="technik.html">Technik-Seite</a>.</p>
 
   <h2 id="polish">7. Polish: Partikel, Screenshake, Squash</h2>
   <p>Der Unterschied zwischen „funktioniert" und „fühlt sich gut an" liegt fast vollständig in Dingen, die spielmechanisch nichts tun:</p>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farbpaletten-Interpolation: Wie Easter Hop von Frühling zu Sommer wechselt</title>
+<meta name="description" content="Wie ein Browserspiel seine komplette Farbwelt stufenlos verwandelt, ohne eine Zeile Animationscode: zwei Paletten, ein Fortschrittswert und lineare Interpolation — mit echtem Code, echten RGB-Werten und den Grenzen des Ansatzes.">
+<link rel="canonical" href="https://www.hopzy.de/farbpaletten-interpolation.html">
+<meta property="og:title" content="Farbpaletten-Interpolation: Wie Easter Hop von Frühling zu Sommer wechselt">
+<meta property="og:description" content="Zwei Paletten, ein Fortschrittswert, lineare Interpolation — wie die ganze Spielwelt stufenlos die Jahreszeit wechselt.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.hopzy.de/farbpaletten-interpolation.html">
+<meta property="og:locale" content="de_DE">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1969267771076427" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Farbpaletten-Interpolation: Wie Easter Hop von Frühling zu Sommer wechselt",
+  "inLanguage": "de-DE",
+  "datePublished": "2026-07-26",
+  "dateModified": "2026-07-26",
+  "mainEntityOfPage": "https://www.hopzy.de/farbpaletten-interpolation.html",
+  "author": {
+    "@type": "Person",
+    "@id": "https://www.hopzy.de/ueber-mich.html#person",
+    "name": "Peter Jacob",
+    "url": "https://www.hopzy.de/ueber-mich.html"
+  }
+}
+</script>
+<link rel="stylesheet" href="./assets/seiten.css">
+<style>
+  .swatch-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .swatch {
+    display: inline-block;
+    width: 40px;
+    height: 20px;
+    border: 1px solid rgba(30, 61, 20, 0.25);
+    flex-shrink: 0;
+  }
+  .swatch-arrow { color: var(--text-muted); }
+  .swatch-label { min-width: 110px; color: var(--text-muted); }
+  .demo-strip {
+    height: 28px;
+    margin: 16px 0 8px;
+    border: 1px solid rgba(30, 61, 20, 0.25);
+    background: linear-gradient(90deg,
+      rgb(135,206,235) 0%,
+      rgb(100,177,223) 33%,
+      rgb(65,149,212) 66%,
+      rgb(30,120,200) 100%);
+  }
+  .demo-caption { font-size: 12px; color: var(--text-muted); margin-bottom: 24px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">HOP</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Start</a></li>
+      <li><a href="tipps.html">Tipps</a></li>
+      <li><a href="technik.html">Technik</a></li>
+      <li><a href="devlog.html">Devlog</a></li>
+      <li class="hide-mobile"><a href="ueber-mich.html">Über mich</a></li>
+      <li><a href="play.html" class="play">Spielen</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+  <h1 class="page-title">Farbpaletten-Interpolation</h1>
+  <p class="page-subtitle">Wie eine ganze Spielwelt stufenlos die Jahreszeit wechselt — ohne eine einzige Zeile Animationscode.</p>
+
+  <div class="byline">
+    <img class="avatar" src="./assets/avatar-peter.svg" alt="Pixel-Avatar von Peter Jacob" width="42" height="42">
+    <div class="who">
+      <strong>Peter Jacob</strong> — Solo-Entwickler aus Hamburg<br>
+      Veröffentlicht: <time datetime="2026-07-26">26. Juli 2026</time> · <a href="ueber-mich.html">Über mich</a>
+    </div>
+  </div>
+
+  <p>Wer in <a href="play.html">Easter Hop</a> gut spielt, sieht die Welt sich verwandeln: Der pastellige Frühlingshimmel vertieft sich zu sattem Sommerblau, das junge Grün wird kräftig, aus rosa Blüten werden Sonnenblumen, und selbst die Partikel wechseln von Blütenrosa zu goldenem Pollen. Der Übergang hat keine Stufen, keine Sprünge, keinen erkennbaren Moment des Umschaltens — er passiert einfach, verteilt über die ersten 30 Punkte.</p>
+  <p>Dieses Feature ist mein Lieblingsteil des Spiels, und gleichzeitig einer der kleinsten: Der Kern sind etwa 25 Zeilen Code. In diesem Artikel zerlege ich ihn vollständig — mit den echten Werten aus dem Spiel, den Entscheidungen dahinter und den Grenzen des Ansatzes, über die man Bescheid wissen sollte, bevor man ihn kopiert. Er ist Teil einer Serie; der Überblick über das ganze Projekt steht in <a href="wie-ich-easter-hop-gebaut-habe.html">„Wie ich Easter Hop gebaut habe“</a>.</p>
+
+  <h2>Die Grundidee: Farben sind Daten, keine Deko</h2>
+  <p>Der entscheidende Schritt passiert lange vor jeder Interpolation: <strong>Keine Zeichenfunktion im Spiel kennt eine konkrete Farbe.</strong> Es gibt keinen Aufruf wie <code>ctx.fillStyle = '#87ceeb'</code> irgendwo im Render-Code. Stattdessen sind alle Farben in zwei Objekten gesammelt, die dieselben benannten <em>Rollen</em> definieren:</p>
+
+<pre><code>const SPRING = {
+  bg1:          [135, 206, 235],  // Himmel oben
+  bg2:          [180, 230, 180],  // Himmel unten
+  ground:       [ 80, 160,  60],  // Boden
+  groundDetail: [110, 190,  80],  // Grashalme
+  obstacle:     [238, 233, 218],  // Zaun (gebrochen weiß)
+  obstacleLED:  [255, 200,  60],  // Zaun-Blüten (gelb)
+  particle:     [255, 200, 210],  // Partikel (blütenrosa)
+  bgDetail:     [255, 160, 190],  // Blütenblätter
+  // …
+};
+
+const SUMMER = {
+  bg1:          [ 30, 120, 200],  // sattes Nachmittagsblau
+  bg2:          [ 60, 180, 100],
+  ground:       [ 40, 130,  40],
+  groundDetail: [200, 210,  60],  // ausgeblichenes Sommergras
+  obstacle:     [228, 222, 200],  // wärmeres Weiß
+  obstacleLED:  [255, 120,  40],  // orangefarbener Mohn
+  particle:     [255, 240,  80],  // goldener Pollen
+  bgDetail:     [255, 220,  60],  // Sonnenblumengelb
+  // …
+};</code></pre>
+
+  <p>Jede Farbe ist ein rohes RGB-Tripel — bewusst ein Array aus drei Zahlen, kein Hex-String. Das ist die Form, in der man rechnen kann. Ein Hex-String wie <code>'#87ceeb'</code> müsste vor jeder Interpolation zerlegt und danach wieder zusammengebaut werden; drei nackte Zahlen kann man direkt mischen.</p>
+
+  <h2>Der Kern: 8 Zeilen Lerp</h2>
+  <p>„Lerp“ steht für <em>lineare Interpolation</em>: Nimm zwei Werte und einen Fortschritt <code>t</code> zwischen 0 und 1, und gib den Punkt dazwischen zurück. Für Farben macht man das einfach dreimal — je Kanal einmal:</p>
+
+<pre><code>function lerpColor(a, b, t) {
+  return [
+    Math.round(a[0] + (b[0] - a[0]) * t),
+    Math.round(a[1] + (b[1] - a[1]) * t),
+    Math.round(a[2] + (b[2] - a[2]) * t),
+  ];
+}</code></pre>
+
+  <p>Bei <code>t = 0</code> kommt exakt die erste Farbe heraus, bei <code>t = 1</code> exakt die zweite, bei <code>t = 0.5</code> die Mitte. Für den Himmel sieht der Weg von Frühling zu Sommer so aus:</p>
+
+  <div class="demo-strip"></div>
+  <p class="demo-caption">Der echte Verlauf von <code>bg1</code>: [135, 206, 235] → [30, 120, 200], hier als CSS-Gradient nachgestellt.</p>
+
+  <div class="swatch-row">
+    <span class="swatch-label">t = 0 (Punkt 0)</span>
+    <span class="swatch" style="background: rgb(135,206,235)"></span>
+    <code>[135, 206, 235]</code>
+  </div>
+  <div class="swatch-row">
+    <span class="swatch-label">t = 0.5 (Punkt 15)</span>
+    <span class="swatch" style="background: rgb(83,163,218)"></span>
+    <code>[83, 163, 218]</code>
+  </div>
+  <div class="swatch-row">
+    <span class="swatch-label">t = 1 (Punkt 30)</span>
+    <span class="swatch" style="background: rgb(30,120,200)"></span>
+    <code>[30, 120, 200]</code>
+  </div>
+
+  <h2>Ein t für alles: der Fortschrittswert</h2>
+  <p>Jetzt fehlt nur noch die Verbindung zum Spielgeschehen. Jeden Frame baut sich das Spiel aus dem aktuellen Punktestand die komplette Momentan-Palette:</p>
+
+<pre><code>function getPalette(score) {
+  const t = Math.min(score / 30, 1.0);
+  const p = {};
+  for (const key in SPRING) {
+    p[key] = lerpColor(SPRING[key], SUMMER[key], t);
+  }
+  return p;
+}</code></pre>
+
+  <p>Drei Details, die jeweils eine bewusste Entscheidung waren:</p>
+  <ul>
+    <li><strong>Warum 30?</strong> Der Wert ist reines Spieldesign. Bei 30 Punkten ist der Wechsel abgeschlossen — das ist erreichbar genug, dass gute Spieler die Verwandlung wirklich zu Ende sehen, und weit genug weg, dass sie sich verdient anfühlt. Praktischerweise erreichen auch die <a href="tipps.html">Zaunlücken bei etwa Punkt 33 ihr Minimum</a>: Voller Sommer und volle Schwierigkeit fallen fast zusammen.</li>
+    <li><strong>Warum <code>Math.min(…, 1.0)</code>?</strong> Ohne den Deckel würde die Interpolation bei Punkt 31 einfach weiterrechnen — über das Sommerblau hinaus ins Undefinierte. Extrapolation ist bei Farben fast nie das, was man will.</li>
+    <li><strong>Warum jeden Frame neu?</strong> Weil es billig ist. 14 Rollen × 3 Kanäle sind 42 Multiplikationen pro Frame — dagegen ist ein einziger <code>fillRect</code>-Aufruf teuer. Ich hatte kurz überlegt, die Palette nur bei Punkteänderung neu zu berechnen, aber das wäre Optimierung ohne messbaren Gewinn gewesen: Die Profiler-Zeit lag unter der Messgrenze.</li>
+  </ul>
+  <p>Der Rest des Spiels fragt nur noch Rollen ab: <code>palette.ground</code> für den Boden, <code>palette.particle</code> für die Hüpf-Wölkchen, <code>palette.obstacleLED</code> für die pulsierenden Blüten am Zaun. Kein Renderer weiß, welche Jahreszeit gerade ist — und genau deshalb wandert <em>alles</em> synchron durch den Farbraum, vom Himmelsverlauf bis zum Schlagschatten der Punkteanzeige, ohne dass irgendwo Animationscode existiert.</p>
+
+  <h2>Die ehrliche Fußnote: linear in RGB ist nicht perfekt</h2>
+  <p>Wer sich mit Farbräumen auskennt, hat beim Lesen vermutlich schon die Stirn gerunzelt: Lineare Interpolation im RGB-Raum ist theoretisch die falsche Methode. RGB ist kein wahrnehmungsgleichförmiger Farbraum — der Weg zwischen zwei Farben führt dort manchmal durch gräuliche, entsättigte Zwischentöne. Das klassische Beispiel ist Blau nach Gelb: In RGB läuft die Mitte durch ein trübes Grau, während ein Lerp im HSL- oder gar OKLCH-Raum sauber über Grün oder ein neutrales Helligkeitsband ginge.</p>
+  <p>Warum funktioniert es hier trotzdem? Aus zwei Gründen. Erstens sind meine Palettenpaare bewusst so gewählt, dass Start- und Zielfarbe im Farbkreis <em>nah beieinander</em> liegen: Himmelblau nach dunklerem Blau, Hellgrün nach Sattgrün, Rosa nach Gold über warmes Orange. Auf kurzen Wegen ist der RGB-Umweg durchs Graue vernachlässigbar. Zweitens verteilt sich der Übergang über 30 Punkte — mehrere Minuten Spielzeit. Selbst wenn ein Zwischenton minimal trüber ist, als er im Ideal-Farbraum wäre, sieht ihn niemand als Fehler, weil nie zwei Zustände direkt nebeneinander stehen.</p>
+  <p>Die Regel, die ich daraus für mich abgeleitet habe: <strong>RGB-Lerp ist gut genug, wenn die Farbpaare verwandt sind und der Übergang langsam ist.</strong> Wer dagegen Komplementärfarben blenden oder harte Übergänge in Sekundenbruchteilen zeigen will, sollte in einen besseren Farbraum wechseln — und sich den Konvertierungscode leisten, den ich mir hier gespart habe. Bei einem Spiel mit der <a href="warum-browser-games.html">Eine-Datei-Philosophie</a> gewinnt die einfache Lösung, solange sie unsichtbar bleibt.</p>
+
+  <h2>Ein unerwarteter Nebeneffekt: das Rebranding-Experiment</h2>
+  <p>Der schönste Beweis, dass die Rollen-Architektur trägt, kam Monate nach ihrer Entstehung. Easter Hop war ursprünglich <a href="devlog.html">„Molt the Mole“</a> — ein Roboter-Maulwurf in einer unterirdischen Serverwelt, Kupfer und kaltes Neon statt Frühlingsgrün. Als ich das Spiel zu Ostern komplett umgestaltet habe, bestand der visuelle Teil der Verwandlung im Wesentlichen darin, <em>Zahlen in zwei Objekten zu ändern</em>: neue SPRING-, neue SUMMER-Werte, dazu ein neues Sprite. Der gesamte Render-Code blieb unangetastet, weil er nie etwas anderes gekannt hatte als seine Rollen.</p>
+  <p>Die Rollennamen tragen diese Geschichte übrigens noch in sich: Die Zaun-Blüten heißen im Code bis heute <code>obstacleLED</code> — im Maulwurf-Original waren es blinkende LEDs an den Server-Racks. Ich habe den Namen absichtlich nie geändert. Er erinnert mich daran, dass gute Architektur Umbauten überlebt, und schlechte Namensgebung auch.</p>
+
+  <h2>Zum Nachbauen: die Checkliste</h2>
+  <p>Wenn du denselben Effekt in deinem eigenen Canvas-Projekt willst, ist es wirklich nur das hier:</p>
+  <ol>
+    <li>Sammle <strong>alle</strong> Farben deines Spiels in einem Paletten-Objekt mit sprechenden Rollennamen. Das ist 90 % der Arbeit — und der Teil, den man nicht nachträglich mal eben macht.</li>
+    <li>Definiere eine zweite Palette mit identischen Schlüsseln und deinen Zielfarben. Halte die Farbpaare verwandt (gleiche Farbfamilie oder Nachbarn im Farbkreis).</li>
+    <li>Interpoliere pro Frame mit <code>lerpColor</code> über einen Fortschrittswert deiner Wahl — Score, Zeit, Level-Fortschritt, Tageszeit.</li>
+    <li>Deckle <code>t</code> mit <code>Math.min(t, 1)</code>, und lass keine Zeichenfunktion je wieder eine Farbe hart codieren.</li>
+  </ol>
+  <p>Mehr davon gibt es in den kommenden Wochen: Als Nächstes nehme ich die Touch-Steuerung und ihre iOS-Eigenheiten auseinander. Bis dahin — <a href="play.html">spiel eine Runde</a> und schau dir den Übergang bewusst an. Ab Punkt 15 lohnt sich der Blick auf die Blumen.</p>
+
+  <div class="author-box">
+    <img class="avatar" src="./assets/avatar-peter.svg" alt="" width="56" height="56">
+    <div>
+      <p><strong>Über den Autor</strong></p>
+      <p>Ich bin Peter Jacob, Webentwickler aus Hamburg. Easter Hop ist mein Feierabend-Projekt — der Gesamtüberblick steht in <a href="wie-ich-easter-hop-gebaut-habe.html">„Wie ich Easter Hop gebaut habe“</a>, die übrigen Systeme auf der <a href="technik.html">Technik-Seite</a>. Feedback gern per <a href="mailto:peter@jacobdigital.de">E-Mail</a>.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>&copy; 2026 Easter Hop &mdash; Peter Jacob, Hamburg</p>
+  <p>
+    <a href="index.html">Start</a>
+    <a href="play.html">Spielen</a>
+    <a href="tipps.html">Tipps</a>
+    <a href="technik.html">Technik</a>
+    <a href="warum-browser-games.html">Blog</a>
+    <a href="devlog.html">Devlog</a>
+    <a href="ueber-mich.html">Über mich</a>
+    <a href="impressum.html">Impressum</a>
+    <a href="datenschutz.html">Datenschutz</a>
+    <a href="#" id="cookie-settings-link">Cookie-Einstellungen</a>
+  </p>
+  <p class="footer-note">Texte und Code von Peter Jacob. Beim Schreiben nutze ich teilweise Werkzeug-Unterstützung; jeder Text basiert auf meiner eigenen Entwicklungsarbeit und wird von mir geprüft.</p>
+</footer>
+<script src="./assets/site.js"></script>
+</body>
+</html>
