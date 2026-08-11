@@ -36,7 +36,7 @@ Nach zwei AdSense-Ablehnungen („Low value content") wurde die Site strukturell
 ### 🔜 Offen — Content (gestaffelt, ca. 1 Artikel/Woche)
 
 - [x] Artikel 2: „Farbpaletten-Interpolation" — live seit 26.07.2026
-- [ ] Artikel 3: „Touch-Steuerung und iOS-Eigenheiten: Browser-Games mobil zum Laufen bringen"
+- [x] Artikel 3: „Touch-Steuerung und iOS-Eigenheiten" — live seit 11.08.2026
 - [ ] Artikel 4: „Ein globales Leaderboard ohne Backend-Server: Supabase REST aus dem Browser"
 - [ ] Artikel 5: „Pixel-Art ohne Bilddateien: Sprites als Zeichen-Arrays rendern"
 - [ ] Artikel 6: „Browser-Game kostenlos hosten: GitHub Pages, Custom Domain, Stolperfallen"

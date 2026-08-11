@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Touch-Steuerung und iOS-Eigenheiten: Browser-Games mobil zum Laufen bringen</title>
+<meta name="description" content="Warum ein touchstart-Listener nicht reicht: die 300-ms-Tap-Verzögerung, Canvas-Koordinaten korrekt umrechnen, der iOS-Tastatur-Trick für Bestenlisten und wie man Ghost Clicks von vornherein vermeidet — mit echtem Code aus Easter Hop.">
+<link rel="canonical" href="https://www.hopzy.de/touch-steuerung-ios.html">
+<meta property="og:title" content="Touch-Steuerung und iOS-Eigenheiten: Browser-Games mobil zum Laufen bringen">
+<meta property="og:description" content="Die 300-ms-Verzögerung, Koordinaten-Umrechnung, der iOS-Tastatur-Trick und Ghost Clicks — mit echtem Code aus einem Browserspiel.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.hopzy.de/touch-steuerung-ios.html">
+<meta property="og:locale" content="de_DE">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1969267771076427" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Touch-Steuerung und iOS-Eigenheiten: Browser-Games mobil zum Laufen bringen",
+  "inLanguage": "de-DE",
+  "datePublished": "2026-08-11",
+  "dateModified": "2026-08-11",
+  "mainEntityOfPage": "https://www.hopzy.de/touch-steuerung-ios.html",
+  "author": {
+    "@type": "Person",
+    "@id": "https://www.hopzy.de/ueber-mich.html#person",
+    "name": "Peter Jacob",
+    "url": "https://www.hopzy.de/ueber-mich.html"
+  }
+}
+</script>
+<link rel="stylesheet" href="./assets/seiten.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">HOP</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Start</a></li>
+      <li><a href="tipps.html">Tipps</a></li>
+      <li><a href="technik.html">Technik</a></li>
+      <li><a href="devlog.html">Devlog</a></li>
+      <li class="hide-mobile"><a href="ueber-mich.html">Über mich</a></li>
+      <li><a href="play.html" class="play">Spielen</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+  <h1 class="page-title">Touch-Steuerung und iOS-Eigenheiten</h1>
+  <p class="page-subtitle">Wie ein Ein-Tap-Spiel auf dem Handy genauso präzise reagieren muss wie auf der Tastatur — und was dabei alles schiefgehen kann.</p>
+
+  <div class="byline">
+    <img class="avatar" src="./assets/avatar-peter.svg" alt="Pixel-Avatar von Peter Jacob" width="42" height="42">
+    <div class="who">
+      <strong>Peter Jacob</strong> — Solo-Entwickler aus Hamburg<br>
+      Veröffentlicht: <time datetime="2026-08-11">11. August 2026</time> · <a href="ueber-mich.html">Über mich</a>
+    </div>
+  </div>
+
+  <p>Über 60 % der <a href="play.html">Easter Hop</a>-Sessions laufen auf einem Touchscreen. Für ein Spiel, bei dem ein einziger Tap zur falschen Zeit den Lauf beendet, ist das kein Nebenschauplatz — Touch <em>ist</em> die Haupt-Eingabemethode, Tastatur und Maus sind die Ausnahme. Trotzdem war Touch beim Bau des Spiels der Nachzügler: Der eigentliche <code>touchstart</code>-Listener ist eine einzige Zeile Code. Fast der gesamte Mobile-Aufwand steckte in vier Problemen, die man erst merkt, wenn man das Spiel tatsächlich auf einem echten Telefon in der Hand hält. Diese vier nehme ich hier auseinander — mit dem echten Code aus <a href="play.html">play.html</a>. Den Gesamtüberblick über das Projekt gibt es in <a href="wie-ich-easter-hop-gebaut-habe.html#mobile">„Wie ich Easter Hop gebaut habe“</a>.</p>
+
+  <h2>Problem 1: Die 300-Millisekunden-Verzögerung</h2>
+  <p>Mobile Browser haben eine Altlast aus der Zeit vor responsivem Design: Weil eine Website theoretisch auf Doppeltippen mit Zoomen reagieren soll, wartet der Browser nach einem einzelnen Tap kurz ab, ob ein zweiter folgt — bis zu 300 Millisekunden, bevor er das Tap-Event überhaupt auslöst. Für ein Timing-Spiel, bei dem die Differenz zwischen „gerade noch durch die Lücke“ und „Zaunlatte im Gesicht“ oft unter 100 ms liegt, ist das nicht spürbar langsamer — es ist unspielbar.</p>
+  <p>Die Lösung ist zweistufig. Erstens sagt <code>touch-action: none</code> im CSS dem Browser explizit, dass dieses Element keine eigenen Touch-Gesten (Zoomen, Scrollen, Doppeltipp) mehr interpretieren soll — damit entfällt die Wartezeit von vornherein, moderne Browser müssen gar nicht erst abwägen:</p>
+
+<pre><code>html, body {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}</code></pre>
+
+  <p>Zweitens registriert das Spiel den Touch-Listener explizit als <code>{ passive: false }</code> und ruft <code>preventDefault()</code> auf — als zweite Absicherung für Browser, die <code>touch-action</code> nicht vollständig respektieren, und um zu verhindern, dass ein Tap am Bildschirmrand versehentlich eine Browser-Zurück-Geste auslöst:</p>
+
+<pre><code>canvas.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  // …
+  onInput();
+}, { passive: false });</code></pre>
+
+  <p>Der <code>{ passive: false }</code>-Teil ist kein Stilelement, sondern notwendig: Browser gehen inzwischen standardmäßig davon aus, dass Touch-Listener „passiv“ sind, also niemals <code>preventDefault()</code> aufrufen — das erlaubt ihnen, beim Scrollen nicht auf JavaScript zu warten. Ohne die explizite Ausnahme würde <code>preventDefault()</code> im Handler schlicht ignoriert, und man würde sich fragen, warum der Zoom trotzdem manchmal auslöst.</p>
+  <p>Ergänzend steht im <code>&lt;meta name="viewport"&gt;</code>-Tag von <a href="play.html">play.html</a> <code>user-scalable=no</code>. Das ist redundant zu <code>touch-action: none</code>, aber auf ein paar älteren Android-WebViews greift nur eine der beiden Bremsen zuverlässig — doppelt hält hier tatsächlich besser.</p>
+
+  <h2>Problem 2: Wo genau wurde getippt?</h2>
+  <p>Der zweite Stolperstein ist unauffälliger, weil er nicht mit einem sichtbaren Bug auffällt, sondern mit leicht daneben liegenden Taps. Die interne Spielwelt ist immer exakt 400×600 Pixel groß — aber die tatsächliche Bildschirmgröße eines Canvas-Elements auf dem Handy hat damit nichts zu tun. Ein iPhone in Hochformat zeigt das Canvas vielleicht mit 340×510 CSS-Pixeln an, ein Tablet mit 600×900. Ein Touch-Event liefert Koordinaten relativ zum sichtbaren Viewport (<code>clientX</code>/<code>clientY</code>) — nicht relativ zur internen 400×600-Auflösung des Canvas.</p>
+  <p>Wer diese beiden Koordinatensysteme verwechselt, bekommt ein Spiel, das auf dem Desktop perfekt reagiert und auf dem Handy leicht daneben tippt — meistens unbemerkt, weil Easter Hop ohnehin nur <em>irgendwo</em> auf den Canvas tippen muss, um zu hüpfen. Sichtbar wird der Fehler erst dort, wo eine Position wirklich zählt: beim Musik-Symbol oben rechts, das exakt getroffen werden muss. Die Umrechnung braucht daher einen Skalierungsfaktor aus tatsächlicher Anzeigegröße zu interner Auflösung:</p>
+
+<pre><code>canvas.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  const t = e.touches[0];
+  const rect = canvas.getBoundingClientRect();
+  const cx = (t.clientX - rect.left) * (W / rect.width);
+  const cy = (t.clientY - rect.top)  * (H / rect.height);
+  if (isMusicToggle(cx, cy)) { toggleMusic(); return; }
+  if (state === STATE.NAME_ENTRY) { nameInputEl.focus(); return; }
+  onInput();
+}, { passive: false });</code></pre>
+
+  <p><code>rect.left</code>/<code>rect.top</code> ziehen die Position des Canvas auf der Seite ab, sodass <code>cx</code>/<code>cy</code> relativ zur Canvas-Ecke sind. Die Multiplikation mit <code>W / rect.width</code> (bzw. <code>H / rect.height</code>) skaliert von CSS-Pixeln auf interne Spielkoordinaten. Derselbe Code läuft für <code>mousedown</code> auf dem Desktop — <code>isMusicToggle(cx, cy)</code> ist dieselbe Funktion für Maus und Touch, weil beide am Ende dieselben internen Koordinaten liefern. Genau diese eine Umrechnungszeile ist der Grund, warum das Musik-Symbol auf jedem Gerät exakt dort reagiert, wo man es sieht, egal wie groß der Bildschirm ist.</p>
+
+  <h2>Problem 3: Die iOS-Tastatur will nicht</h2>
+  <p>Wer einen Top-3-Score erreicht, landet auf einem Namenseingabe-Bildschirm — und dafür braucht es eine Bildschirmtastatur. Das Canvas selbst kann aber keinen Tastaturfokus bekommen; ein <code>&lt;canvas&gt;</code>-Element ist für das Betriebssystem kein Eingabefeld. Der Standard-Workaround: ein unsichtbares, echtes <code>&lt;input&gt;</code>-Element irgendwo im DOM, das man programmatisch fokussiert.</p>
+
+<pre><code>&lt;input id="name-input" type="text" maxlength="10"
+  autocomplete="off" autocorrect="off"
+  autocapitalize="characters" spellcheck="false"
+  style="position:fixed;left:-9999px;top:50%;
+         width:1px;height:1px;opacity:0;
+         font-size:16px;border:none;outline:none;
+         background:transparent;"&gt;</code></pre>
+
+  <div class="callout">
+    <strong>Der unscheinbarste Zweizeiler im ganzen Spiel</strong>
+    <code>font-size: 16px</code> auf dem versteckten Input ist kein Zufallswert. Safari auf iOS zoomt automatisch in jedes Eingabefeld mit einer Schriftgröße unter 16px hinein, sobald es fokussiert wird — gedacht als Lesehilfe für echte Formulare. Bei einem unsichtbaren 1×1-Pixel-Feld sieht man davon nichts außer einem plötzlich verzerrten, herausgezoomten Canvas. Kleiner Wert, große Wirkung.
+  </div>
+
+  <p>Auf Android reicht <code>nameInputEl.focus()</code> irgendwo im Code, und die Tastatur öffnet sich zuverlässig. iOS Safari ist strenger: Es öffnet die Bildschirmtastatur nur, wenn der <code>focus()</code>-Aufruf <em>synchron innerhalb desselben Event-Handlers</em> passiert, der durch eine echte Nutzerinteraktion ausgelöst wurde — ein <code>touchstart</code> zählt, ein <code>setTimeout</code> danach oder ein Aufruf aus einer async-Funktion zählt nicht mehr. Deshalb sitzt der Fokus-Aufruf direkt im Touch-Handler, nicht irgendwo in der Zustandslogik, die ihn eigentlich auslöst:</p>
+
+<pre><code>canvas.addEventListener('touchstart', (e) =&gt; {
+  // …
+  if (state === STATE.NAME_ENTRY) { nameInputEl.focus(); return; }
+  onInput();
+}, { passive: false });</code></pre>
+
+  <p>Das Spiel selbst wechselt in den Zustand <code>NAME_ENTRY</code>, sobald ein Lauf endet und der Score für die Top 3 reicht — aber der eigentliche <code>focus()</code>-Aufruf muss auf den <em>nächsten</em> Tap warten, weil erst dieser Tap wieder ein echtes User-Gesture-Event ist. Das war die Stelle, an der ich am längsten gesucht habe: Der Code sah komplett richtig aus, `focus()` wurde definitiv aufgerufen — nur eben aus der falschen Aufruf-Kette heraus, eine Ebene zu weit weg vom auslösenden Touch-Event, und iOS hat es kommentarlos ignoriert.</p>
+
+  <h2>Problem 4: Ghost Clicks vermeiden, statt sie zu reparieren</h2>
+  <p>Ein klassischer Mobile-Bug: Man registriert einen <code>touchstart</code>-Handler <em>und</em> einen <code>click</code>-Handler auf demselben Element, weil man Touch und Maus gleichzeitig unterstützen will. Auf vielen Geräten feuert nach einem Tap aber zusätzlich ein synthetisches <code>click</code>-Event hinterher — ein „Ghost Click“ — und die Eingabe wird doppelt verarbeitet. Bei einem Ein-Tap-Spiel würde das bedeuten: ein Tap, zwei Hüpfer, unkontrollierbare Flugbahn.</p>
+  <p>Easter Hop hat dieses Problem nie gehabt, weil es nie einen <code>click</code>-Listener gab. Es gibt genau zwei Eingabe-Listener auf dem Canvas — <code>mousedown</code> für Desktop, <code>touchstart</code> für Touch — und beide setzen dasselbe <code>inputPressed</code>-Flag, das der Game-Loop einmal pro Frame konsumiert:</p>
+
+<pre><code>let inputPressed = false;
+function onInput() { inputPressed = true; }
+
+function handleInput() {
+  if (!inputPressed) return;
+  inputPressed = false;
+  // … Zustandswechsel je nach state
+}</code></pre>
+
+  <p>Weil <code>touchstart</code> bereits <code>preventDefault()</code> aufruft, wird auf den meisten Geräten ohnehin kein <code>click</code> mehr synthetisiert — aber selbst wenn doch, würde er ins Leere laufen, weil niemand zuhört. Die robustere Lösung war hier nicht, einen Bug zu fixen, sondern die Eingabemöglichkeit zu vermeiden, überhaupt Bugs zu produzieren.</p>
+
+  <h2>Zum Nachbauen: die Checkliste</h2>
+  <p>Für ein eigenes Tap-basiertes Canvas-Spiel, in dieser Reihenfolge:</p>
+  <ol>
+    <li><code>touch-action: none</code> auf Body oder Canvas, plus <code>user-scalable=no</code> im Viewport-Meta-Tag, damit der Browser keine eigenen Gesten mehr interpretiert.</li>
+    <li><code>touchstart</code> mit <code>{ passive: false }</code> registrieren und <code>preventDefault()</code> aufrufen — als zweite Absicherung, nicht als einzige Lösung.</li>
+    <li>Touch- <em>und</em> Maus-Koordinaten über <code>getBoundingClientRect()</code> und den Skalierungsfaktor aus Anzeigegröße zu interner Auflösung in <em>ein</em> gemeinsames Koordinatensystem umrechnen. Zwei getrennte Koordinatensysteme sind zwei Quellen für Bugs.</li>
+    <li>Für Texteingaben: ein verstecktes <code>&lt;input&gt;</code> mit <code>font-size: 16px</code>, und den <code>focus()</code>-Aufruf synchron im auslösenden Touch-Handler, nicht in der Zustandslogik danach.</li>
+    <li>Nur <em>einen</em> Eingabe-Pfad pro Gerätetyp registrieren (<code>mousedown</code> <em>oder</em> <code>touchstart</code>, nie zusätzlich <code>click</code> für dasselbe Verhalten). Das erspart Ghost-Click-Fixes komplett.</li>
+  </ol>
+  <p>Mehr Mobile-Kontext und wie sich das in echten Tests auf altem und neuem Gerät geschlagen hat, steht im <a href="devlog.html">Devlog</a>. Als Nächstes nehme ich mir das globale Bestenlisten-System vor: wie man mit Supabase eine Top-3-Liste baut, ohne einen eigenen Server zu betreiben. Bis dahin — <a href="play.html">spiel eine Runde</a> und beobachte beim nächsten Game Over, wie geschmeidig die Tastatur aufklappt. Das ist keine Selbstverständlichkeit.</p>
+
+  <div class="author-box">
+    <img class="avatar" src="./assets/avatar-peter.svg" alt="" width="56" height="56">
+    <div>
+      <p><strong>Über den Autor</strong></p>
+      <p>Ich bin Peter Jacob, Webentwickler aus Hamburg. Easter Hop ist mein Feierabend-Projekt — der Gesamtüberblick steht in <a href="wie-ich-easter-hop-gebaut-habe.html">„Wie ich Easter Hop gebaut habe“</a>, die übrigen Systeme auf der <a href="technik.html">Technik-Seite</a>. Feedback gern per <a href="mailto:peter@jacobdigital.de">E-Mail</a>.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>&copy; 2026 Easter Hop &mdash; Peter Jacob, Hamburg</p>
+  <p>
+    <a href="index.html">Start</a>
+    <a href="play.html">Spielen</a>
+    <a href="tipps.html">Tipps</a>
+    <a href="technik.html">Technik</a>
+    <a href="warum-browser-games.html">Blog</a>
+    <a href="devlog.html">Devlog</a>
+    <a href="ueber-mich.html">Über mich</a>
+    <a href="impressum.html">Impressum</a>
+    <a href="datenschutz.html">Datenschutz</a>
+    <a href="#" id="cookie-settings-link">Cookie-Einstellungen</a>
+  </p>
+  <p class="footer-note">Texte und Code von Peter Jacob. Beim Schreiben nutze ich teilweise Werkzeug-Unterstützung; jeder Text basiert auf meiner eigenen Entwicklungsarbeit und wird von mir geprüft.</p>
+</footer>
+<script src="./assets/site.js"></script>
+</body>
+</html>
