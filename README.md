@@ -14,52 +14,35 @@ Originally started as "Molt the Mole" — a robot mole navigating server racks u
 
 ---
 
-## Roadmap & TODOs (AdSense-Neuaufstellung, Stand 04.07.2026)
+## Status
 
-Nach zwei AdSense-Ablehnungen („Low value content") wurde die Site strukturell neu aufgestellt. Vollständiger Maßnahmenplan liegt lokal; hier der Stand.
+Das Spiel ist fertig und läuft. Es gibt keine Werbung, kein Tracking, keine Analyse-Tools — die Seiten laden nur HTML, CSS und lokale Schriften.
 
-### ✅ Erledigt (04.07.2026)
+**August 2026:** Der Versuch, die Seite über Google AdSense zu monetarisieren, ist eingestellt. Nach zwei Ablehnungen wegen „Low value content“ war die Seite zwar inhaltlich deutlich besser aufgestellt (Rechtsseiten, komplett deutsch, vier technische Deep-Dives), aber die Rechnung ging nicht auf: ohne nennenswerten Traffic hätten Anzeigen nie mehr als ein paar Euro gebracht — bei erheblichem Restaufwand. Die Begründung steht ausfuehrlich im [Devlog](https://www.hopzy.de/devlog.html).
 
-- [x] Impressum als eigene Seite (§ 5 DDG, § 18 MStV), „nicht-kommerziell"-Widerspruch entfernt
-- [x] DSGVO-Datenschutzerklärung mit AdSense-Abschnitt als eigene Seite
-- [x] `robots.txt` (Mediapartners-Google erlaubt), `sitemap.xml`, `ads.txt`
-- [x] Fonts lokal gehostet (kein Google-Fonts-Abruf mehr)
-- [x] Leere Ad-Platzhalter + TODO-Kommentare aus dem Quelltext entfernt
-- [x] Komplette Site auf Deutsch (Startseite, Spiel-UI, alle Artikel, Devlog); alte Slugs leiten weiter
-- [x] E-E-A-T: Byline „Peter Jacob" + Author-Box + `Article`/`Person` JSON-LD auf allen Artikeln
-- [x] Artikel gegen echten Spielcode geprüft (falsche Physik-Werte etc. korrigiert)
-- [x] Google Privacy & Messaging (Consent Mode v2) — DSGVO-Nachricht ist „Published"
-- [x] AdSense-Konto: Payments ✅, Ads ✅
-- [x] Search Console: Domain-Property `hopzy.de` verifiziert (TXT bei checkdomain — **Eintrag nie löschen**), Sitemap eingereicht
-- [x] Pillar-Artikel live: „Wie ich Easter Hop gebaut habe" (~2.000 Wörter)
+Dabei entfernt: AdSense-Skript, `ads.txt`, Consent-Management (Google Privacy & Messaging) samt Cookie-Einstellungen im Footer, AdSense- und Consent-Abschnitte der Datenschutzerklärung. Außerdem zwei echte Bugs behoben — fehlender Impressum-Link auf `play.html` und 2,9 MB Audio-Preload bei jedem Spielaufruf (`bgMusic.preload = 'none'`).
 
-### 🔜 Offen — Content (gestaffelt, ca. 1 Artikel/Woche)
+### Was bleibt
 
-- [x] Artikel 2: „Farbpaletten-Interpolation" — live seit 26.07.2026
-- [x] Artikel 3: „Touch-Steuerung und iOS-Eigenheiten" — live seit 11.08.2026
-- [x] Artikel 4: „Ein globales Leaderboard ohne Backend-Server" — live seit 23.08.2026
-- [ ] Artikel 5: „Pixel-Art ohne Bilddateien: Sprites als Zeichen-Arrays rendern"
-- [ ] Artikel 6: „Browser-Game kostenlos hosten: GitHub Pages, Custom Domain, Stolperfallen"
-- [ ] Jeden neuen Artikel: Sitemap ergänzen, Startseiten-Teaser, Querverlinkung, nach Push „Indexierung beantragen"
+- Impressum und Datenschutzerklärung (unabhängig von Werbung nötig)
+- `robots.txt` und `sitemap.xml`
+- Vier technische Artikel + Pillar-Artikel, Devlog, Tipps, Technik-Seite
+- Search-Console-Property `hopzy.de` — der TXT-Eintrag bei checkdomain muss bestehen bleiben, solange die Property genutzt wird
 
-### 🔜 Offen — Laufend (wöchentlich, bis zur Re-Submission)
+### Offen, aber unverbindlich
 
-- [ ] Search Console → Indexierung → Seiten: alle Sitemap-URLs indexiert? Fehlende nach 2 Wochen erneut anschieben
-- [ ] Search Console → Leistung: erste Impressionen/Klicks beobachten (organisches Traffic-Signal)
-- [ ] Organischen Traffic aufbauen: itch.io-Eintrag mit Link auf hopzy.de, Posts in r/WebGames / r/playmygame / deutsche Communities (kein gekaufter/Bot-Traffic)
-- [ ] PageSpeed Insights mobil prüfen (Ziel: grün)
+- Artikel 5 „Pixel-Art ohne Bilddateien: Sprites als Zeichen-Arrays rendern“
+- Artikel 6 „Browser-Game kostenlos hosten: GitHub Pages, Custom Domain, Stolperfallen“
 
-### 🚦 Re-Submission-Gate (frühestens 3–4 Wochen nach letzter Ablehnung)
+Kein Zeitplan, keine Checkliste — wird geschrieben, wenn Lust da ist.
 
-Erst in AdSense „Überprüfung anfordern", wenn **alle** Punkte erfüllt sind:
+### Bekanntes Ärgernis
 
-- [ ] ≥ 3–4 Wochen seit der letzten Ablehnung vergangen
-- [ ] Alle 6 Artikel live und in Search Console indexiert
-- [ ] Mehrwöchiger organischer Traffic sichtbar
-- [ ] Consent-Banner getestet (erscheint erst, wenn Ads ausgeliefert werden — vorher ist „Messages shown: 0" normal)
-- [ ] PageSpeed mobil grün
+GitHub-Pages-Build hängt gelegentlich bei „building“. Fix:
 
-**Fallback:** Nach 3–4 weiteren Fehlversuchen mit klar verbesserter Site → vorerst Ezoic („Access Now") oder Media.net, AdSense später erneut.
+```bash
+gh api -X POST repos/powerpeejay/molt-the-mole/pages/builds
+```
 
 ---
 

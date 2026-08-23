@@ -6,8 +6,6 @@
 <title>Easter Hop — jetzt spielen</title>
 <meta name="description" content="Spiele Easter Hop direkt im Browser: Tippe oder drücke die Leertaste, um den Osterhasen durch die Gartenzäune zu lenken. Kostenlos, ohne Download.">
 <link rel="canonical" href="https://www.hopzy.de/play.html">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1969267771076427"
-     crossorigin="anonymous"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
@@ -46,6 +44,25 @@
     padding: 4px 10px;
   }
   #back-link:hover { color: #fff; }
+  #legal-links {
+    position: fixed;
+    bottom: 8px;
+    left: 0; right: 0;
+    z-index: 10;
+    text-align: center;
+    font-family: monospace;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  #legal-links a {
+    color: rgba(255,255,255,0.55);
+    text-decoration: none;
+    background: rgba(0,0,0,0.35);
+    padding: 3px 8px;
+    margin: 0 2px;
+    display: inline-block;
+  }
+  #legal-links a:hover { color: #fff; }
 </style>
 </head>
 <body>
@@ -55,6 +72,10 @@
 <div id="game-container">
   <canvas id="game"></canvas>
 </div>
+<nav id="legal-links" aria-label="Rechtliches">
+  <a href="impressum.html">Impressum</a>
+  <a href="datenschutz.html">Datenschutz</a>
+</nav>
 <script>
 // ============================================================
 // SECTION 1: CANVAS SETUP & RESPONSIVE SCALING
@@ -110,6 +131,7 @@ const STATE = { START: 0, PLAYING: 1, DYING: 2, GAME_OVER: 3, NAME_ENTRY: 4 };
 // SECTION 2b: AUDIO
 // ============================================================
 const bgMusic = new Audio('./assets/song.mp4');
+bgMusic.preload = 'none';   // 2,9 MB erst laden, wenn die Musik wirklich startet
 bgMusic.loop = true;
 bgMusic.volume = 0.4;
 let musicOn = true;

@@ -11,7 +11,6 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://www.hopzy.de/devlog.html">
 <meta property="og:locale" content="de_DE">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1969267771076427" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -97,6 +96,17 @@
       Fortlaufend seit Januar 2026 · <a href="ueber-mich.html">Über mich</a>
     </div>
   </div>
+
+  <!-- EINTRAG: August 2026 — AdSense abgeblasen -->
+  <article class="entry">
+    <p class="entry-date">August 2026</p>
+    <h2 class="entry-title">Schlussstrich: kein AdSense mehr</h2>
+    <span class="tag">meta</span><span class="tag">entscheidung</span>
+    <p>Ich habe die AdSense-Sache beendet. Nicht wegen einer dritten Ablehnung — die habe ich gar nicht erst abgewartet — sondern weil die Rechnung nicht aufgeht. Eine deutschsprachige Spiele-Seite liegt grob bei 1 bis 5 Euro pro 1.000 Seitenaufrufen. Diese Seite hat so gut wie keinen Traffic. Um auf einen zweistelligen Monatsbetrag zu kommen, hätte ich noch zwei Artikel schreiben, das Spiel auf itch.io eintragen, in Communities posten und mehrere Wochen auf ein Traffic-Signal warten müssen. Für den Gegenwert eines Mittagessens.</p>
+    <p>Ehrlicher ist: Das Projekt hatte sich unterwegs verwandelt. Angefangen hat es als Spaßprojekt — ein Spiel, das man mit einem Link verschickt, damit meine Eltern es anklicken können, ohne irgendwas zu installieren. Zuletzt bestand es aus Consent-Management, E-E-A-T-Signalen, Byline-Konsistenz und wöchentlichen Kontrollen in der Search Console. Das ist Hausaufgabe, nicht Hobby. Und Hausaufgaben, die niemand aufgegeben hat, darf man sein lassen.</p>
+    <p>Konkret ist damit rausgeflogen: das AdSense-Skript von allen Seiten, <code>ads.txt</code>, das Consent-Management samt Cookie-Einstellungen im Footer und die entsprechenden Abschnitte der Datenschutzerklärung. Die Seiten laden dadurch statt rund 300 KB nur noch etwa 30 KB. Beim Aufräumen sind außerdem zwei echte Fehler aufgefallen: Die Spielseite hatte keinen Impressum-Link (rechtlich heikel und schlicht übersehen), und sie hat bei jedem Aufruf 2,9 MB Musik vorgeladen, auch wenn man den Ton nie eingeschaltet hat — <code>new Audio()</code> lädt in Chrome standardmäßig komplett vor. Beides ist behoben; das Spiel startet jetzt mit einem Bruchteil der Daten.</p>
+    <p>Was bleibt, ist das, was von Anfang an der Punkt war: ein Spiel, das funktioniert, eine globale Bestenliste und ein paar tausend Wörter darüber, wie das alles gebaut ist. Die <a href="wie-ich-easter-hop-gebaut-habe.html">Artikel</a> bleiben stehen — die habe ich gern geschrieben, unabhängig davon, wofür sie ursprünglich gedacht waren. Ob noch welche dazukommen, entscheide ich nach Lust und nicht nach Checkliste.</p>
+  </article>
 
   <!-- EINTRAG: Juli 2026 — Neuaufstellung -->
   <article class="entry">
@@ -242,10 +252,8 @@
     <a href="ueber-mich.html">Über mich</a>
     <a href="impressum.html">Impressum</a>
     <a href="datenschutz.html">Datenschutz</a>
-    <a href="#" id="cookie-settings-link">Cookie-Einstellungen</a>
   </p>
   <p class="footer-note">Texte und Code von Peter Jacob. Beim Schreiben nutze ich teilweise Werkzeug-Unterstützung; jeder Text basiert auf meiner eigenen Entwicklungsarbeit und wird von mir geprüft.</p>
 </footer>
-<script src="./assets/site.js"></script>
 </body>
 </html>
