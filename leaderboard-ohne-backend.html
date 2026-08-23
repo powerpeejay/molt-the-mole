@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ein globales Leaderboard ohne Backend-Server: Supabase REST direkt aus dem Browser</title>
+<meta name="description" content="Wie eine globale Top-3-Bestenliste ohne eigenen Server funktioniert: Postgres über die REST-API ansprechen, der localStorage-Cache als Türsteher, warum der API-Schlüssel öffentlich im Quelltext steht und welche Row-Level-Security-Regeln ihn ungefährlich machen — mit echtem Code aus Easter Hop.">
+<link rel="canonical" href="https://www.hopzy.de/leaderboard-ohne-backend.html">
+<meta property="og:title" content="Ein globales Leaderboard ohne Backend-Server: Supabase REST direkt aus dem Browser">
+<meta property="og:description" content="Postgres per fetch() aus dem Browser, ein Cache als Türsteher und ein API-Schlüssel, der absichtlich öffentlich ist — eine Bestenliste ohne eine Zeile Servercode.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.hopzy.de/leaderboard-ohne-backend.html">
+<meta property="og:locale" content="de_DE">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1969267771076427" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Ein globales Leaderboard ohne Backend-Server: Supabase REST direkt aus dem Browser",
+  "inLanguage": "de-DE",
+  "datePublished": "2026-08-23",
+  "dateModified": "2026-08-23",
+  "mainEntityOfPage": "https://www.hopzy.de/leaderboard-ohne-backend.html",
+  "author": {
+    "@type": "Person",
+    "@id": "https://www.hopzy.de/ueber-mich.html#person",
+    "name": "Peter Jacob",
+    "url": "https://www.hopzy.de/ueber-mich.html"
+  }
+}
+</script>
+<link rel="stylesheet" href="./assets/seiten.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">HOP</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Start</a></li>
+      <li><a href="tipps.html">Tipps</a></li>
+      <li><a href="technik.html">Technik</a></li>
+      <li><a href="devlog.html">Devlog</a></li>
+      <li class="hide-mobile"><a href="ueber-mich.html">Über mich</a></li>
+      <li><a href="play.html" class="play">Spielen</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+  <h1 class="page-title">Ein globales Leaderboard ohne Backend-Server</h1>
+  <p class="page-subtitle">Wie eine weltweite Top-3-Liste mit rund 40 Zeilen JavaScript funktioniert — und warum der API-Schlüssel dabei völlig offen im Quelltext steht.</p>
+
+  <div class="byline">
+    <img class="avatar" src="./assets/avatar-peter.svg" alt="Pixel-Avatar von Peter Jacob" width="42" height="42">
+    <div class="who">
+      <strong>Peter Jacob</strong> — Solo-Entwickler aus Hamburg<br>
+      Veröffentlicht: <time datetime="2026-08-23">23. August 2026</time> · <a href="ueber-mich.html">Über mich</a>
+    </div>
+  </div>
+
+  <p>Ein persönlicher Highscore in <code>localStorage</code> ist sechs Zeilen Code und fühlt sich nach ungefähr drei Runden einsam an. Man schlägt sich selbst, niemand sieht es, und die Zahl in der Ecke bedeutet nichts. Eine <em>globale</em> Bestenliste ist etwas völlig anderes: Plötzlich spielt man gegen jemanden, den man nicht kennt, und die Zahl bekommt einen Kontext.</p>
+  <p>Der klassische Weg dahin führt über einen eigenen Server: eine kleine API, eine Datenbank, ein Hosting-Vertrag, TLS-Zertifikate, Updates. Für ein Feierabend-Spiel, das als eine einzige HTML-Datei auf GitHub Pages liegt, wäre das absurd — GitHub Pages liefert ausschließlich statische Dateien aus und kann per Definition keinen Code auf einem Server ausführen. <a href="play.html">Easter Hop</a> hat trotzdem eine weltweite Top 3, und es gibt keine einzige Zeile Serverlogik. Wie das geht, wo die ehrlichen Grenzen liegen und warum ein API-Schlüssel im Quelltext hier kein Sicherheitsleck ist, nehme ich hier auseinander — mit dem echten Code aus <a href="play.html">play.html</a>. Den Gesamtüberblick über das Projekt gibt es in <a href="wie-ich-easter-hop-gebaut-habe.html#leaderboard">„Wie ich Easter Hop gebaut habe“</a>.</p>
+
+  <h2>Die Grundidee: die Datenbank <em>ist</em> die API</h2>
+  <p>Die Lösung heißt <a href="https://supabase.com/" target="_blank" rel="noopener">Supabase</a> — im Kern eine gehostete PostgreSQL-Datenbank. Das Entscheidende ist aber nicht Postgres, sondern was davor sitzt: eine Komponente namens PostgREST, die jede Tabelle automatisch als REST-Endpunkt verfügbar macht. Man legt eine Tabelle an, und ohne eine Zeile Code zu schreiben, existiert dafür eine HTTP-Schnittstelle.</p>
+  <p>Die Tabelle hinter der Bestenliste ist so schlicht, wie eine Tabelle nur sein kann:</p>
+
+<pre><code>create table scores (
+  id         bigint generated always as identity primary key,
+  name       text not null,
+  score      integer not null,
+  created_at timestamptz default now()
+);</code></pre>
+
+  <p>Vier Spalten, von denen das Spiel nur zwei kennt. Ab diesem Moment ist <code>https://&lt;projekt&gt;.supabase.co/rest/v1/scores</code> ein funktionierender Endpunkt: <code>GET</code> liest, <code>POST</code> schreibt. Und weil PostgREST Abfrageparameter in SQL übersetzt, wandert die komplette Sortier- und Filterlogik in die URL:</p>
+
+<pre><code>/rest/v1/scores?select=name,score&amp;order=score.desc&amp;limit=3</code></pre>
+
+  <p>Übersetzt heißt das: <em>Gib mir Name und Punktzahl der drei höchsten Einträge.</em> Was sonst als SQL-Query in einem Backend stünde, das man selbst schreiben, deployen und warten müsste, steht hier als Query-String in einer URL. Genau deshalb reicht für die gesamte Anbindung ein <code>fetch()</code>-Aufruf — die offizielle Supabase-JavaScript-Bibliothek ist bequem, aber für zwei Endpunkte wäre sie mehr Kilobyte als Nutzen. Easter Hop lädt keine einzige externe Bibliothek, und dabei sollte es bleiben.</p>
+
+  <h2>Der Lesepfad: erst der Cache, dann das Netz</h2>
+  <p>Die drei Konstanten am Anfang des Leaderboard-Abschnitts sind die komplette Konfiguration:</p>
+
+<pre><code>const SB_URL = 'https://&lt;projekt&gt;.supabase.co';
+const SB_KEY = 'sb_publishable_…';
+const SB_HEADERS = {
+  apikey: SB_KEY,
+  Authorization: 'Bearer ' + SB_KEY,
+  'Content-Type': 'application/json'
+};</code></pre>
+
+  <p>Darauf folgt der Lesepfad. Wichtig ist hier weniger der <code>fetch()</code>-Aufruf als das, was drumherum passiert:</p>
+
+<pre><code>let cachedLeaderboard = [];
+try {
+  cachedLeaderboard = JSON.parse(localStorage.getItem('easter_lb_cache')) || [];
+} catch {}
+
+async function fetchLeaderboard() {
+  try {
+    const res = await fetch(
+      SB_URL + '/rest/v1/scores?select=name,score&amp;order=score.desc&amp;limit=3',
+      { headers: SB_HEADERS }
+    );
+    if (res.ok) {
+      cachedLeaderboard = await res.json();
+      localStorage.setItem('easter_lb_cache', JSON.stringify(cachedLeaderboard));
+    }
+  } catch {}
+}</code></pre>
+
+  <p>Die erste Zeile ist die eigentlich interessante. Sie läuft <em>synchron</em> beim Laden der Seite und holt die zuletzt bekannte Bestenliste aus dem <code>localStorage</code> — noch bevor irgendein Netzwerkverkehr stattgefunden hat. Der Netzabruf startet erst ganz am Ende der Datei, gemeinsam mit dem Game-Loop, und ohne <code>await</code>:</p>
+
+<pre><code>moleY = H / 2;
+fetchLeaderboard();
+requestAnimationFrame(gameLoop);</code></pre>
+
+  <p>Das Spiel wartet also nie auf das Netz. Es startet sofort, zeigt bei Bedarf den gecachten Stand an, und wenn die Antwort irgendwann eintrifft, ersetzt sie stillschweigend den Inhalt von <code>cachedLeaderboard</code>. Der Render-Code kennt diesen Unterschied gar nicht — er ruft schlicht <code>loadLeaderboard()</code> auf, das nichts weiter tut, als die Variable zurückzugeben:</p>
+
+<pre><code>function loadLeaderboard() { return cachedLeaderboard; }</code></pre>
+
+  <div class="callout">
+    <strong>Warum ein Spiel keinen Ladezustand für Nebensachen haben sollte</strong>
+    Ein <code>await</code> vor dem Spielstart hätte die Bestenliste zur Startbedingung gemacht: Bei schlechtem Netz hängt der Hase, bei gar keinem Netz startet nichts. So ist die Bestenliste das, was sie sein sollte — eine Zusatzinformation, die auftaucht, wenn sie da ist. Im Flugmodus spielt Easter Hop völlig normal weiter und zeigt dabei die zuletzt gesehene Top 3 an.
+  </div>
+
+  <h2>Der Schreibpfad: ein POST, mehr nicht</h2>
+  <p>Geschrieben wird nach einem qualifizierenden Lauf, sobald der Name bestätigt ist:</p>
+
+<pre><code>async function submitScore(name, s) {
+  const cleanName = name.trim().toUpperCase().slice(0, 10) || 'HASE';
+  try {
+    await fetch(SB_URL + '/rest/v1/scores', {
+      method: 'POST',
+      headers: { ...SB_HEADERS, Prefer: 'return=minimal' },
+      body: JSON.stringify({ name: cleanName, score: s }),
+    });
+  } catch {}
+  await fetchLeaderboard();
+}</code></pre>
+
+  <p>Drei Details lohnen einen zweiten Blick. <code>cleanName</code> normalisiert die Eingabe an genau einer Stelle: Leerzeichen weg, Großbuchstaben, hart auf zehn Zeichen gekürzt — und wer nichts eingibt, heißt eben <code>HASE</code>. Der <code>||</code>-Fallback verhindert leere Zeilen in der Liste, ohne dass es dafür eine Validierung mit Fehlermeldung bräuchte. Für ein Spiel ist ein stiller, sinnvoller Standardwert die freundlichere Lösung als ein rotes „Bitte Namen eingeben“.</p>
+  <p>Der Header <code>Prefer: 'return=minimal'</code> sagt PostgREST, dass es den gerade geschriebenen Datensatz nicht zurückschicken soll. Standardmäßig antwortet die API mit dem vollständigen neuen Objekt — Daten, die hier niemand liest. Eine Zeile, die eine überflüssige Antwort einspart.</p>
+  <p>Und der Abschluss mit <code>await fetchLeaderboard()</code> ist der Grund, warum die eigene neue Platzierung sofort korrekt in der Liste steht: Statt den neuen Eintrag lokal ins Array zu basteln und zu hoffen, dass er an der richtigen Stelle landet, wird die Wahrheit einfach neu aus der Datenbank geholt. Die Datenbank sortiert ohnehin besser als handgeschriebener Einfüge-Code, und ein Zustand, den man nicht selbst nachführt, kann auch nicht auseinanderlaufen.</p>
+
+  <h2>Der Cache als Türsteher — und die ehrliche Lücke darin</h2>
+  <p>Der Namenseingabe-Bildschirm erscheint nicht nach jedem Lauf, sondern nur, wenn der Score tatsächlich für die Top 3 reicht. Diese Entscheidung trifft eine Funktion, die ausschließlich mit lokalen Daten arbeitet:</p>
+
+<pre><code>function qualifiesForLeaderboard(s) {
+  return cachedLeaderboard.length &lt; 3 ||
+         s &gt; cachedLeaderboard[cachedLeaderboard.length - 1].score;
+}</code></pre>
+
+  <p>Aufgerufen wird sie am Ende der Sterbe-Animation, bevor der Game-Over-Bildschirm erscheint:</p>
+
+<pre><code>if (--dyingTimer &lt;= 0) {
+  if (score &gt; 0 &amp;&amp; qualifiesForLeaderboard(score)) {
+    state = STATE.NAME_ENTRY;
+    nameInputEl.focus();
+  } else {
+    state = STATE.GAME_OVER;
+  }
+}</code></pre>
+
+  <p>Das ist der Grund, warum die Datenbank praktisch nie beschrieben wird. Die allermeisten Läufe enden weit unter Platz 3, kommen nie an einem Netzwerkaufruf vorbei und kosten null Schreibvorgänge. Der kostenlose Supabase-Tarif reicht damit auf Jahre — nicht, weil das Spiel wenig gespielt würde, sondern weil die Türsteher-Prüfung <em>vor</em> der Netzwerkanfrage sitzt und komplett offline funktioniert.</p>
+  <p>Und jetzt die ehrliche Fußnote: Diese Prüfung kann falsch liegen. Sie vergleicht gegen den <em>gecachten</em> Stand, und der ist ein Schnappschuss vom letzten erfolgreichen Abruf. Wenn in der Zwischenzeit jemand anders einen besseren Score eingetragen hat, hält mein Browser eine Platzierung noch für Top 3, die es längst nicht mehr ist. Ergebnis: Ich gebe meinen Namen ein, der Eintrag landet in der Datenbank — und taucht in der Liste trotzdem nicht auf.</p>
+  <p>Das habe ich bewusst nicht repariert. Die Alternative wäre, vor jedem Game Over erst die aktuelle Liste abzurufen und dann zu entscheiden — also ausgerechnet im emotionalsten Moment des Spiels eine Netzwerkanfrage zwischen Tod und Ergebnisbildschirm zu schieben, mit Wartezeit und Fehlerfall. Der Preis dafür wäre eine spürbare Verzögerung für alle, der Gewinn ein Grenzfall für wenige. Wichtig ist nur: Die <em>Anzeige</em> ist immer korrekt, weil sie mit <code>order=score.desc&amp;limit=3</code> direkt aus der Datenbank kommt. Es steht also nie ein falscher Name auf dem Podest — es kommt nur gelegentlich ein Eintrag in der Tabelle an, der es nicht aufs Podest schafft. Die Tabelle wächst, die Wahrheit bleibt.</p>
+
+  <h2>Der Schlüssel im Quelltext ist kein Versehen</h2>
+  <p>Wer <a href="play.html">play.html</a> im Browser mit <code>Strg+U</code> öffnet, findet dort einen API-Schlüssel im Klartext. Das sieht auf den ersten Blick nach einem groben Fehler aus, ist aber genau so vorgesehen: Ein <em>publishable key</em> (früher „anon key“) ist dafür gemacht, in Client-Code zu stehen. Er identifiziert das Projekt und die Rolle „nicht angemeldeter Besucher“ — mehr nicht. Ein Geheimnis ist er nicht und kann es prinzipiell auch nicht sein, denn jeder Code, der im Browser läuft, ist lesbar. Wer versucht, so einen Schlüssel zu verstecken, löst das Problem nicht, sondern verschiebt es nur außer Sichtweite.</p>
+  <p>Die eigentliche Absicherung passiert deshalb nicht im Browser, sondern in der Datenbank: <strong>Row Level Security</strong>. Ist RLS für eine Tabelle aktiviert, ist zunächst <em>alles</em> verboten, und man erlaubt anschließend gezielt einzelne Operationen. Für eine Bestenliste braucht es exakt zwei Erlaubnisse — Lesen und Einfügen:</p>
+
+<pre><code>alter table scores enable row level security;
+
+create policy "Jeder darf die Bestenliste lesen"
+  on scores for select to anon using (true);
+
+create policy "Jeder darf einen Score eintragen"
+  on scores for insert to anon with check (true);</code></pre>
+
+  <p>Was hier bewusst <em>fehlt</em>, ist der wichtigere Teil: Es gibt keine Policy für <code>update</code> und keine für <code>delete</code>. Ohne Policy keine Erlaubnis — ein <code>DELETE</code> auf den Endpunkt läuft ins Leere, statt die Tabelle zu leeren. Genau das ist der Unterschied zwischen einem harmlosen öffentlichen Schlüssel und einem echten Sicherheitsproblem: Vergisst man RLS zu aktivieren, kann jeder mit einem einzigen HTTP-Aufruf die gesamte Bestenliste löschen. Der Schlüssel im Quelltext ist unkritisch — eine Tabelle ohne RLS ist es nicht.</p>
+
+  <div class="callout">
+    <strong>Die Grenze dieses Ansatzes, klar benannt</strong>
+    Wer die Browser-Konsole öffnen kann, kann einen <code>POST</code> mit beliebiger Punktzahl abschicken. Das ist keine Lücke in der Konfiguration, sondern die logische Konsequenz daraus, dass der Client die Punkte zählt: Ein Endpunkt, der Scores von Unbekannten annimmt, kann nicht wissen, ob wirklich gespielt wurde. Ernsthaft absichern ließe sich das nur serverseitig — mit einer Edge Function, die den Spielverlauf plausibilisiert, statt der Zahl zu glauben. Für ein Osterspiel mit einer Top 3 ist mir dieser Aufwand die Sache nicht wert, und ich finde es ehrlicher, das hinzuschreiben, als so zu tun, als sei die Liste fälschungssicher.
+  </div>
+
+  <h2>Zwei leere catch-Blöcke, mit Absicht</h2>
+  <p>In beiden Netzwerkfunktionen steht ein <code>try</code> mit einem leeren <code>catch {}</code>. Normalerweise ist das ein Warnsignal — verschluckte Fehler sind die Sorte Bug, die man erst drei Monate später bemerkt. Hier ist es eine bewusste Entscheidung, und sie folgt aus einer einfachen Rangordnung: Das Spiel ist das Produkt, die Bestenliste ist Zierde. Kein Netz, Supabase-Wartung, ein Werbeblocker, der den Aufruf abfängt, eine Firewall im Firmen-WLAN — in all diesen Fällen soll exakt eine Sache passieren: nichts. Der Hase hüpft weiter, die Liste bleibt eben leer oder zeigt den gecachten Stand.</p>
+  <p>Ein unbehandelter Fehler in <code>submitScore()</code> würde dagegen die aufrufende Kette abbrechen — und die läuft direkt im Enter-Handler der Namenseingabe. Das Spiel würde im Namenseingabe-Zustand festhängen, weil der Zustandswechsel nach dem Absenden nie erreicht wird. Ein Spieler verliert lieber einen Eintrag in einer Liste, als in einem Bildschirm gefangen zu sein, aus dem es keinen Ausweg gibt.</p>
+  <p>Der gleiche Gedanke steckt schon im Cache-Ladecode ganz oben: Auch dort steht ein <code>try … catch {}</code> um das <code>JSON.parse()</code>. Ein beschädigter <code>localStorage</code>-Eintrag — verkürzt geschrieben, von Hand manipuliert, von einer alten Version übrig — würde sonst beim Parsen eine Exception werfen, und zwar auf oberster Ebene des Skripts. Das Spiel würde gar nicht erst starten. Wegen eines Zwischenspeichers.</p>
+
+  <h2>Was tatsächlich gespeichert wird</h2>
+  <p>Der Vollständigkeit halber, weil bei „Datenbank“ berechtigterweise die Frage aufkommt: In der Tabelle stehen ein selbst gewählter Name mit maximal zehn Zeichen und eine Punktzahl. Keine IP-Adresse, keine Geräteinformation, keine Kennung, die zwei Einträge derselben Person verbinden könnte. Die Eingabe ist freiwillig — wer den Bildschirm überspringt, spielt einfach weiter. Die Details dazu stehen in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
+  <p>Das ist kein nachträglicher Verzicht, sondern fällt beim Design fast von selbst an: Wenn die Tabelle nur die zwei Spalten hat, die das Spiel überhaupt kennt, gibt es nichts zu vergessen und nichts versehentlich mitzuloggen.</p>
+
+  <h2>Zum Nachbauen: die Checkliste</h2>
+  <p>Für eine eigene Bestenliste in einem statisch gehosteten Spiel, in dieser Reihenfolge:</p>
+  <ol>
+    <li>Tabelle mit so wenigen Spalten wie möglich anlegen. Was nicht existiert, muss nicht erklärt werden.</li>
+    <li><strong>RLS aktivieren</strong>, bevor irgendetwas anderes passiert — und nur <code>select</code> und <code>insert</code> für anonyme Zugriffe erlauben. Kein <code>update</code>, kein <code>delete</code>. Das ist der einzige Punkt in dieser Liste, bei dem Vergessen wirklich weh tut.</li>
+    <li>Sortierung und Limit als Query-Parameter in die URL legen, statt alle Daten zu holen und im Browser zu sortieren. Die Datenbank kann das besser und überträgt dabei weniger.</li>
+    <li>Den letzten bekannten Stand im <code>localStorage</code> cachen und synchron beim Start laden. Das Spiel darf nie auf das Netz warten.</li>
+    <li>Vor dem Schreiben lokal prüfen, ob der Score überhaupt relevant ist. Das hält die Schreibvorgänge nahe null — und wenn der Cache dabei gelegentlich danebenliegt, ist das ein akzeptabler Preis, solange die Anzeige aus der Datenbank kommt.</li>
+    <li>Alle Netzwerkaufrufe kapseln und Fehler bewusst schlucken. Ein Ausfall der Bestenliste darf das Spiel nicht anfassen.</li>
+    <li>Ehrlich bleiben: Ohne serverseitige Validierung ist so eine Liste manipulierbar. Das ist für ein kleines Spiel in Ordnung — man sollte es nur wissen und nicht behaupten, es sei anders.</li>
+  </ol>
+  <p>Unter dem Strich sind das rund 40 Zeilen JavaScript und zwei SQL-Policies für ein Feature, das früher einen eigenen Server bedeutet hätte. Wie die Bestenliste in die Namenseingabe hineinspielt und warum ausgerechnet die iOS-Tastatur dabei der schwierigste Teil war, steht im <a href="touch-steuerung-ios.html">Deep-Dive zur Touch-Steuerung</a>; die Entstehungsgeschichte gibt es im <a href="devlog.html">Devlog</a>. Als Nächstes nehme ich mir die Grafik vor: wie sämtliche Sprites in Easter Hop als Zeichen-Arrays im Code stehen, ganz ohne eine einzige Bilddatei. Bis dahin — <a href="play.html">spiel eine Runde</a>. Vielleicht reicht es ja für das Podest.</p>
+
+  <div class="author-box">
+    <img class="avatar" src="./assets/avatar-peter.svg" alt="" width="56" height="56">
+    <div>
+      <p><strong>Über den Autor</strong></p>
+      <p>Ich bin Peter Jacob, Webentwickler aus Hamburg. Easter Hop ist mein Feierabend-Projekt — der Gesamtüberblick steht in <a href="wie-ich-easter-hop-gebaut-habe.html">„Wie ich Easter Hop gebaut habe“</a>, die übrigen Systeme auf der <a href="technik.html">Technik-Seite</a>. Feedback gern per <a href="mailto:peter@jacobdigital.de">E-Mail</a>.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>&copy; 2026 Easter Hop &mdash; Peter Jacob, Hamburg</p>
+  <p>
+    <a href="index.html">Start</a>
+    <a href="play.html">Spielen</a>
+    <a href="tipps.html">Tipps</a>
+    <a href="technik.html">Technik</a>
+    <a href="warum-browser-games.html">Blog</a>
+    <a href="devlog.html">Devlog</a>
+    <a href="ueber-mich.html">Über mich</a>
+    <a href="impressum.html">Impressum</a>
+    <a href="datenschutz.html">Datenschutz</a>
+    <a href="#" id="cookie-settings-link">Cookie-Einstellungen</a>
+  </p>
+  <p class="footer-note">Texte und Code von Peter Jacob. Beim Schreiben nutze ich teilweise Werkzeug-Unterstützung; jeder Text basiert auf meiner eigenen Entwicklungsarbeit und wird von mir geprüft.</p>
+</footer>
+<script src="./assets/site.js"></script>
+</body>
+</html>

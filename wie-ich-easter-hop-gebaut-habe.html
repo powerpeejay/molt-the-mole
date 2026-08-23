@@ -206,7 +206,7 @@ function getScrollSpeed(score) { return Math.min(5.0, 2.5 + score * 0.04); }</co
   { headers: SB_HEADERS }
 );</code></pre>
 
-  <p>Geschrieben wird nur, wenn ein Score tatsächlich in die Top 3 gehört — der Schreib-Traffic ist praktisch null, und der kostenlose Supabase-Tarif reicht auf Jahre. Gespeichert werden ausschließlich ein Spitzname (max. 10 Zeichen) und die Punktzahl, bewusst keine IP-Adressen oder Gerätedaten — Details dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>. Die Bestenliste wird zusätzlich in <code>localStorage</code> gecacht, damit sie auch ohne Netz sofort angezeigt wird.</p>
+  <p>Geschrieben wird nur, wenn ein Score tatsächlich in die Top 3 gehört — der Schreib-Traffic ist praktisch null, und der kostenlose Supabase-Tarif reicht auf Jahre. Gespeichert werden ausschließlich ein Spitzname (max. 10 Zeichen) und die Punktzahl, bewusst keine IP-Adressen oder Gerätedaten — Details dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>. Die Bestenliste wird zusätzlich in <code>localStorage</code> gecacht, damit sie auch ohne Netz sofort angezeigt wird. Wie der Cache dabei als Türsteher fungiert, warum der API-Schlüssel offen im Quelltext stehen darf und welche Row-Level-Security-Regeln ihn ungefährlich machen, steht im <a href="leaderboard-ohne-backend.html">eigenen Deep-Dive zum Leaderboard ohne Backend</a>.</p>
 
   <h2 id="rebranding">10. Vom Maulwurf zum Osterhasen</h2>
   <p>Easter Hop hieß die ersten Wochen „Molt the Mole": ein kupferner Roboter-Maulwurf, unterirdische Server-Racks, kaltes Neonlicht. Technisch solide, atmosphärisch grau. Als Ostern näher rückte, habe ich ein Experiment gewagt: gleiche Physik, gleiche Architektur, komplett neue Haut.</p>
