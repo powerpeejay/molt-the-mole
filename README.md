@@ -1,16 +1,18 @@
-# Easter Hop 🐣
+# Ho Ho Hop 🎅🐰
 
-A little browser game where you guide an Easter bunny through a spring meadow — hopping between white picket fences, dodging gaps, watching the world bloom from spring to summer.
+Santa is sick. The Easter bunny is filling in.
 
-**Play it → [hopzy.de](https://hopzy.de)**
+A one-button browser game: hop between candy canes, grab presents, smash through everything with a star, and watch dusk turn into northern lights and Christmas morning.
+
+**Play it → [hopzy.de](https://hopzy.de)** (the Easter edition lives on at [/ostern.html](https://www.hopzy.de/ostern.html))
 
 ---
 
-Built in vanilla HTML5 Canvas with no frameworks, no build tools, no dependencies. Just one HTML file and a lot of `ctx.fillRect()`.
+Vanilla HTML5 Canvas. No frameworks, no build tools, no dependencies, one HTML file. Sprites are character arrays, the music is three public-domain carols synthesised in the browser.
 
-Features a global top-3 leaderboard (via Supabase), fireworks every 10 fences, and a world that slowly transitions from spring pastels to golden summer as your score climbs.
+**The fun part:** every run can be shared as a link, and your friend races your ghost on the same track. There is no server involved. The simulation is deterministic, so a seed plus the frame numbers of your taps is enough to replay a whole flight. That fits into about a hundred characters after the `#`. If you change physics or track generation in the `core` script of `play.html`, bump `REPLAY_VERSION`, otherwise old links replay wrongly.
 
-Originally started as "Molt the Mole" — a robot mole navigating server racks underground. Easter 2026 seemed like a good reason to redecorate.
+Originally started as "Molt the Mole", a robot mole navigating server racks underground (tag `v1-original-mole`). He is still in there. You need 100 presents to wake him up.
 
 ---
 
@@ -26,7 +28,7 @@ Dabei entfernt: AdSense-Skript, `ads.txt`, Consent-Management (Google Privacy & 
 
 - Impressum und Datenschutzerklärung (unabhängig von Werbung nötig)
 - `robots.txt` und `sitemap.xml`
-- Vier technische Artikel + Pillar-Artikel, Devlog, Tipps, Technik-Seite
+- Vier technische Artikel + Pillar-Artikel, Devlog, Tipps, Technik-Seite (die Artikel beschreiben den Code der Osterversion in `ostern.html`)
 - Search-Console-Property `hopzy.de` — der TXT-Eintrag bei checkdomain muss bestehen bleiben, solange die Property genutzt wird
 
 ### Offen, aber unverbindlich
@@ -35,6 +37,10 @@ Dabei entfernt: AdSense-Skript, `ads.txt`, Consent-Management (Google Privacy & 
 - Artikel 6 „Browser-Game kostenlos hosten: GitHub Pages, Custom Domain, Stolperfallen“
 
 Kein Zeitplan, keine Checkliste — wird geschrieben, wenn Lust da ist.
+
+### Bestenliste
+
+Das Spiel zeigt die Bestenliste nur, wenn die Supabase-Datenbank antwortet. Am 24.12.2026 war das Projekt nicht erreichbar (Hostname existiert nicht mehr, vermutlich wegen Inaktivität pausiert). Im Supabase-Dashboard reaktivieren, dann erscheint sie von selbst wieder. Gewertet werden Einträge ab dem 15. November der laufenden Saison.
 
 ### Bekanntes Ärgernis
 

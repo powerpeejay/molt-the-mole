@@ -28,6 +28,7 @@
   }
 }
 </script>
+<link rel="icon" type="image/png" href="./assets/icon-192.png">
 <link rel="stylesheet" href="./assets/seiten.css">
 </head>
 <body>
@@ -58,8 +59,13 @@
     </div>
   </div>
 
+  <div class="callout">
+    <strong>Gehört zur Osterversion</strong>
+    Dieser Text und sein Code beschreiben <a href="ostern.html">Easter Hop</a>, das hier weiterhin spielbar ist. Gerade läuft die Weihnachtsversion: <a href="play.html">Ho Ho Hop</a>. Neue Einträge nimmt die Bestenliste der Osterversion nicht mehr an.
+  </div>
+
   <p>Ein persönlicher Highscore in <code>localStorage</code> ist sechs Zeilen Code und fühlt sich nach ungefähr drei Runden einsam an. Man schlägt sich selbst, niemand sieht es, und die Zahl in der Ecke bedeutet nichts. Eine <em>globale</em> Bestenliste ist etwas völlig anderes: Plötzlich spielt man gegen jemanden, den man nicht kennt, und die Zahl bekommt einen Kontext.</p>
-  <p>Der klassische Weg dahin führt über einen eigenen Server: eine kleine API, eine Datenbank, ein Hosting-Vertrag, TLS-Zertifikate, Updates. Für ein Feierabend-Spiel, das als eine einzige HTML-Datei auf GitHub Pages liegt, wäre das absurd — GitHub Pages liefert ausschließlich statische Dateien aus und kann per Definition keinen Code auf einem Server ausführen. <a href="play.html">Easter Hop</a> hat trotzdem eine weltweite Top 3, und es gibt keine einzige Zeile Serverlogik. Wie das geht, wo die ehrlichen Grenzen liegen und warum ein API-Schlüssel im Quelltext hier kein Sicherheitsleck ist, nehme ich hier auseinander — mit dem echten Code aus <a href="play.html">play.html</a>. Den Gesamtüberblick über das Projekt gibt es in <a href="wie-ich-easter-hop-gebaut-habe.html#leaderboard">„Wie ich Easter Hop gebaut habe“</a>.</p>
+  <p>Der klassische Weg dahin führt über einen eigenen Server: eine kleine API, eine Datenbank, ein Hosting-Vertrag, TLS-Zertifikate, Updates. Für ein Feierabend-Spiel, das als eine einzige HTML-Datei auf GitHub Pages liegt, wäre das absurd — GitHub Pages liefert ausschließlich statische Dateien aus und kann per Definition keinen Code auf einem Server ausführen. <a href="ostern.html">Easter Hop</a> hat trotzdem eine weltweite Top 3, und es gibt keine einzige Zeile Serverlogik. Wie das geht, wo die ehrlichen Grenzen liegen und warum ein API-Schlüssel im Quelltext hier kein Sicherheitsleck ist, nehme ich hier auseinander — mit dem echten Code aus <a href="ostern.html">ostern.html</a>. Den Gesamtüberblick über das Projekt gibt es in <a href="wie-ich-easter-hop-gebaut-habe.html#leaderboard">„Wie ich Easter Hop gebaut habe“</a>.</p>
 
   <h2>Die Grundidee: die Datenbank <em>ist</em> die API</h2>
   <p>Die Lösung heißt <a href="https://supabase.com/" target="_blank" rel="noopener">Supabase</a> — im Kern eine gehostete PostgreSQL-Datenbank. Das Entscheidende ist aber nicht Postgres, sondern was davor sitzt: eine Komponente namens PostgREST, die jede Tabelle automatisch als REST-Endpunkt verfügbar macht. Man legt eine Tabelle an, und ohne eine Zeile Code zu schreiben, existiert dafür eine HTTP-Schnittstelle.</p>
@@ -167,7 +173,7 @@ requestAnimationFrame(gameLoop);</code></pre>
   <p>Das habe ich bewusst nicht repariert. Die Alternative wäre, vor jedem Game Over erst die aktuelle Liste abzurufen und dann zu entscheiden — also ausgerechnet im emotionalsten Moment des Spiels eine Netzwerkanfrage zwischen Tod und Ergebnisbildschirm zu schieben, mit Wartezeit und Fehlerfall. Der Preis dafür wäre eine spürbare Verzögerung für alle, der Gewinn ein Grenzfall für wenige. Wichtig ist nur: Die <em>Anzeige</em> ist immer korrekt, weil sie mit <code>order=score.desc&amp;limit=3</code> direkt aus der Datenbank kommt. Es steht also nie ein falscher Name auf dem Podest — es kommt nur gelegentlich ein Eintrag in der Tabelle an, der es nicht aufs Podest schafft. Die Tabelle wächst, die Wahrheit bleibt.</p>
 
   <h2>Der Schlüssel im Quelltext ist kein Versehen</h2>
-  <p>Wer <a href="play.html">play.html</a> im Browser mit <code>Strg+U</code> öffnet, findet dort einen API-Schlüssel im Klartext. Das sieht auf den ersten Blick nach einem groben Fehler aus, ist aber genau so vorgesehen: Ein <em>publishable key</em> (früher „anon key“) ist dafür gemacht, in Client-Code zu stehen. Er identifiziert das Projekt und die Rolle „nicht angemeldeter Besucher“ — mehr nicht. Ein Geheimnis ist er nicht und kann es prinzipiell auch nicht sein, denn jeder Code, der im Browser läuft, ist lesbar. Wer versucht, so einen Schlüssel zu verstecken, löst das Problem nicht, sondern verschiebt es nur außer Sichtweite.</p>
+  <p>Wer <a href="ostern.html">ostern.html</a> im Browser mit <code>Strg+U</code> öffnet, findet dort einen API-Schlüssel im Klartext. Das sieht auf den ersten Blick nach einem groben Fehler aus, ist aber genau so vorgesehen: Ein <em>publishable key</em> (früher „anon key“) ist dafür gemacht, in Client-Code zu stehen. Er identifiziert das Projekt und die Rolle „nicht angemeldeter Besucher“ — mehr nicht. Ein Geheimnis ist er nicht und kann es prinzipiell auch nicht sein, denn jeder Code, der im Browser läuft, ist lesbar. Wer versucht, so einen Schlüssel zu verstecken, löst das Problem nicht, sondern verschiebt es nur außer Sichtweite.</p>
   <p>Die eigentliche Absicherung passiert deshalb nicht im Browser, sondern in der Datenbank: <strong>Row Level Security</strong>. Ist RLS für eine Tabelle aktiviert, ist zunächst <em>alles</em> verboten, und man erlaubt anschließend gezielt einzelne Operationen. Für eine Bestenliste braucht es exakt zwei Erlaubnisse — Lesen und Einfügen:</p>
 
 <pre><code>alter table scores enable row level security;
@@ -205,7 +211,7 @@ create policy "Jeder darf einen Score eintragen"
     <li>Alle Netzwerkaufrufe kapseln und Fehler bewusst schlucken. Ein Ausfall der Bestenliste darf das Spiel nicht anfassen.</li>
     <li>Ehrlich bleiben: Ohne serverseitige Validierung ist so eine Liste manipulierbar. Das ist für ein kleines Spiel in Ordnung — man sollte es nur wissen und nicht behaupten, es sei anders.</li>
   </ol>
-  <p>Unter dem Strich sind das rund 40 Zeilen JavaScript und zwei SQL-Policies für ein Feature, das früher einen eigenen Server bedeutet hätte. Wie die Bestenliste in die Namenseingabe hineinspielt und warum ausgerechnet die iOS-Tastatur dabei der schwierigste Teil war, steht im <a href="touch-steuerung-ios.html">Deep-Dive zur Touch-Steuerung</a>; die Entstehungsgeschichte gibt es im <a href="devlog.html">Devlog</a>. Als Nächstes nehme ich mir die Grafik vor: wie sämtliche Sprites in Easter Hop als Zeichen-Arrays im Code stehen, ganz ohne eine einzige Bilddatei. Bis dahin — <a href="play.html">spiel eine Runde</a>. Vielleicht reicht es ja für das Podest.</p>
+  <p>Unter dem Strich sind das rund 40 Zeilen JavaScript und zwei SQL-Policies für ein Feature, das früher einen eigenen Server bedeutet hätte. Wie die Bestenliste in die Namenseingabe hineinspielt und warum ausgerechnet die iOS-Tastatur dabei der schwierigste Teil war, steht im <a href="touch-steuerung-ios.html">Deep-Dive zur Touch-Steuerung</a>; die Entstehungsgeschichte gibt es im <a href="devlog.html">Devlog</a>. Als Nächstes nehme ich mir die Grafik vor: wie sämtliche Sprites in Easter Hop als Zeichen-Arrays im Code stehen, ganz ohne eine einzige Bilddatei. Bis dahin — <a href="ostern.html">spiel eine Runde</a>. Vielleicht reicht es ja für das Podest.</p>
 
   <div class="author-box">
     <img class="avatar" src="./assets/avatar-peter.svg" alt="" width="56" height="56">
@@ -217,10 +223,11 @@ create policy "Jeder darf einen Score eintragen"
 </main>
 
 <footer>
-  <p>&copy; 2026 Easter Hop &mdash; Peter Jacob, Hamburg</p>
+  <p>&copy; 2026 Peter Jacob, Hamburg</p>
   <p>
     <a href="index.html">Start</a>
     <a href="play.html">Spielen</a>
+    <a href="ostern.html">Easter Hop</a>
     <a href="tipps.html">Tipps</a>
     <a href="technik.html">Technik</a>
     <a href="warum-browser-games.html">Blog</a>

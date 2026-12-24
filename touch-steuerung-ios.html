@@ -28,6 +28,7 @@
   }
 }
 </script>
+<link rel="icon" type="image/png" href="./assets/icon-192.png">
 <link rel="stylesheet" href="./assets/seiten.css">
 </head>
 <body>
@@ -58,7 +59,12 @@
     </div>
   </div>
 
-  <p>Über 60 % der <a href="play.html">Easter Hop</a>-Sessions laufen auf einem Touchscreen. Für ein Spiel, bei dem ein einziger Tap zur falschen Zeit den Lauf beendet, ist das kein Nebenschauplatz — Touch <em>ist</em> die Haupt-Eingabemethode, Tastatur und Maus sind die Ausnahme. Trotzdem war Touch beim Bau des Spiels der Nachzügler: Der eigentliche <code>touchstart</code>-Listener ist eine einzige Zeile Code. Fast der gesamte Mobile-Aufwand steckte in vier Problemen, die man erst merkt, wenn man das Spiel tatsächlich auf einem echten Telefon in der Hand hält. Diese vier nehme ich hier auseinander — mit dem echten Code aus <a href="play.html">play.html</a>. Den Gesamtüberblick über das Projekt gibt es in <a href="wie-ich-easter-hop-gebaut-habe.html#mobile">„Wie ich Easter Hop gebaut habe“</a>.</p>
+  <div class="callout">
+    <strong>Gehört zur Osterversion</strong>
+    Dieser Text und sein Code beschreiben <a href="ostern.html">Easter Hop</a>, das hier weiterhin spielbar ist. Gerade läuft die Weihnachtsversion: <a href="play.html">Ho Ho Hop</a>.
+  </div>
+
+  <p>Über 60 % der <a href="ostern.html">Easter Hop</a>-Sessions laufen auf einem Touchscreen. Für ein Spiel, bei dem ein einziger Tap zur falschen Zeit den Lauf beendet, ist das kein Nebenschauplatz — Touch <em>ist</em> die Haupt-Eingabemethode, Tastatur und Maus sind die Ausnahme. Trotzdem war Touch beim Bau des Spiels der Nachzügler: Der eigentliche <code>touchstart</code>-Listener ist eine einzige Zeile Code. Fast der gesamte Mobile-Aufwand steckte in vier Problemen, die man erst merkt, wenn man das Spiel tatsächlich auf einem echten Telefon in der Hand hält. Diese vier nehme ich hier auseinander — mit dem echten Code aus <a href="ostern.html">ostern.html</a>. Den Gesamtüberblick über das Projekt gibt es in <a href="wie-ich-easter-hop-gebaut-habe.html#mobile">„Wie ich Easter Hop gebaut habe“</a>.</p>
 
   <h2>Problem 1: Die 300-Millisekunden-Verzögerung</h2>
   <p>Mobile Browser haben eine Altlast aus der Zeit vor responsivem Design: Weil eine Website theoretisch auf Doppeltippen mit Zoomen reagieren soll, wartet der Browser nach einem einzelnen Tap kurz ab, ob ein zweiter folgt — bis zu 300 Millisekunden, bevor er das Tap-Event überhaupt auslöst. Für ein Timing-Spiel, bei dem die Differenz zwischen „gerade noch durch die Lücke“ und „Zaunlatte im Gesicht“ oft unter 100 ms liegt, ist das nicht spürbar langsamer — es ist unspielbar.</p>
@@ -80,7 +86,7 @@
 }, { passive: false });</code></pre>
 
   <p>Der <code>{ passive: false }</code>-Teil ist kein Stilelement, sondern notwendig: Browser gehen inzwischen standardmäßig davon aus, dass Touch-Listener „passiv“ sind, also niemals <code>preventDefault()</code> aufrufen — das erlaubt ihnen, beim Scrollen nicht auf JavaScript zu warten. Ohne die explizite Ausnahme würde <code>preventDefault()</code> im Handler schlicht ignoriert, und man würde sich fragen, warum der Zoom trotzdem manchmal auslöst.</p>
-  <p>Ergänzend steht im <code>&lt;meta name="viewport"&gt;</code>-Tag von <a href="play.html">play.html</a> <code>user-scalable=no</code>. Das ist redundant zu <code>touch-action: none</code>, aber auf ein paar älteren Android-WebViews greift nur eine der beiden Bremsen zuverlässig — doppelt hält hier tatsächlich besser.</p>
+  <p>Ergänzend steht im <code>&lt;meta name="viewport"&gt;</code>-Tag von <a href="ostern.html">ostern.html</a> <code>user-scalable=no</code>. Das ist redundant zu <code>touch-action: none</code>, aber auf ein paar älteren Android-WebViews greift nur eine der beiden Bremsen zuverlässig — doppelt hält hier tatsächlich besser.</p>
 
   <h2>Problem 2: Wo genau wurde getippt?</h2>
   <p>Der zweite Stolperstein ist unauffälliger, weil er nicht mit einem sichtbaren Bug auffällt, sondern mit leicht daneben liegenden Taps. Die interne Spielwelt ist immer exakt 400×600 Pixel groß — aber die tatsächliche Bildschirmgröße eines Canvas-Elements auf dem Handy hat damit nichts zu tun. Ein iPhone in Hochformat zeigt das Canvas vielleicht mit 340×510 CSS-Pixeln an, ein Tablet mit 600×900. Ein Touch-Event liefert Koordinaten relativ zum sichtbaren Viewport (<code>clientX</code>/<code>clientY</code>) — nicht relativ zur internen 400×600-Auflösung des Canvas.</p>
@@ -149,7 +155,7 @@ function handleInput() {
     <li>Für Texteingaben: ein verstecktes <code>&lt;input&gt;</code> mit <code>font-size: 16px</code>, und den <code>focus()</code>-Aufruf synchron im auslösenden Touch-Handler, nicht in der Zustandslogik danach.</li>
     <li>Nur <em>einen</em> Eingabe-Pfad pro Gerätetyp registrieren (<code>mousedown</code> <em>oder</em> <code>touchstart</code>, nie zusätzlich <code>click</code> für dasselbe Verhalten). Das erspart Ghost-Click-Fixes komplett.</li>
   </ol>
-  <p>Mehr Mobile-Kontext und wie sich das in echten Tests auf altem und neuem Gerät geschlagen hat, steht im <a href="devlog.html">Devlog</a>. Wie das globale Bestenlisten-System dahinter funktioniert — eine Top-3-Liste mit Supabase, ohne einen eigenen Server zu betreiben — steht inzwischen im <a href="leaderboard-ohne-backend.html">Artikel zum Leaderboard ohne Backend</a>. Ansonsten — <a href="play.html">spiel eine Runde</a> und beobachte beim nächsten Game Over, wie geschmeidig die Tastatur aufklappt. Das ist keine Selbstverständlichkeit.</p>
+  <p>Mehr Mobile-Kontext und wie sich das in echten Tests auf altem und neuem Gerät geschlagen hat, steht im <a href="devlog.html">Devlog</a>. Wie das globale Bestenlisten-System dahinter funktioniert — eine Top-3-Liste mit Supabase, ohne einen eigenen Server zu betreiben — steht inzwischen im <a href="leaderboard-ohne-backend.html">Artikel zum Leaderboard ohne Backend</a>. Ansonsten — <a href="ostern.html">spiel eine Runde</a> und beobachte beim nächsten Game Over, wie geschmeidig die Tastatur aufklappt. Das ist keine Selbstverständlichkeit.</p>
 
   <div class="author-box">
     <img class="avatar" src="./assets/avatar-peter.svg" alt="" width="56" height="56">
@@ -161,10 +167,11 @@ function handleInput() {
 </main>
 
 <footer>
-  <p>&copy; 2026 Easter Hop &mdash; Peter Jacob, Hamburg</p>
+  <p>&copy; 2026 Peter Jacob, Hamburg</p>
   <p>
     <a href="index.html">Start</a>
     <a href="play.html">Spielen</a>
+    <a href="ostern.html">Easter Hop</a>
     <a href="tipps.html">Tipps</a>
     <a href="technik.html">Technik</a>
     <a href="warum-browser-games.html">Blog</a>

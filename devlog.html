@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Devlog — Easter Hop</title>
+<title>Devlog — Ho Ho Hop &amp; Easter Hop</title>
 <meta name="description" content="Das Entwicklungstagebuch von Easter Hop: vom ersten weißen Rechteck im Januar über das Oster-Rebranding bis zur AdSense-Ablehnung und dem Neuaufbau der Seite — alle Entscheidungen, Fehlschläge und Learnings.">
 <link rel="canonical" href="https://www.hopzy.de/devlog.html">
 <meta property="og:title" content="Devlog — Easter Hop">
@@ -26,10 +26,11 @@
   }
 }
 </script>
+<link rel="icon" type="image/png" href="./assets/icon-192.png">
 <link rel="stylesheet" href="./assets/seiten.css">
 <style>
   .entry {
-    border-left: 3px solid var(--blossom-pink);
+    border-left: 3px solid var(--licht);
     padding: 0 0 48px 28px;
     position: relative;
   }
@@ -41,7 +42,7 @@
     width: 11px;
     height: 11px;
     border-radius: 50%;
-    background: var(--blossom-pink);
+    background: var(--licht);
   }
   .entry-date {
     font-size: 12px;
@@ -52,7 +53,7 @@
   .entry-title {
     font-family: var(--font-display);
     font-size: 18px;
-    color: var(--spring-dark);
+    color: var(--nacht);
     margin: 0 0 14px;
   }
   .entry p { font-size: 14px; margin-bottom: 12px; }
@@ -64,8 +65,8 @@
     border-radius: 3px;
     margin-right: 6px;
     margin-bottom: 10px;
-    background: rgba(74, 140, 48, 0.12);
-    color: var(--spring-green);
+    background: rgba(27, 31, 88, 0.12);
+    color: var(--rot);
   }
 </style>
 </head>
@@ -87,7 +88,7 @@
 
 <main>
   <h1 class="page-title">Devlog</h1>
-  <p class="page-subtitle">Notizen aus der Entwicklung von Easter Hop — einem Browserspiel, komplett in Vanilla HTML5 Canvas.</p>
+  <p class="page-subtitle">Notizen aus der Entwicklung von Ho Ho Hop und Easter Hop, komplett in Vanilla HTML5 Canvas.</p>
 
   <div class="byline">
     <img class="avatar" src="./assets/avatar-peter.svg" alt="Pixel-Avatar von Peter Jacob" width="42" height="42">
@@ -96,6 +97,17 @@
       Fortlaufend seit Januar 2026 · <a href="ueber-mich.html">Über mich</a>
     </div>
   </div>
+
+  <!-- EINTRAG: Dezember 2026 — Ho Ho Hop -->
+  <article class="entry">
+    <p class="entry-date">Dezember 2026</p>
+    <h2 class="entry-title">Der Osterhase springt ein: Ho Ho Hop</h2>
+    <span class="tag">rebrand</span><span class="tag">gameplay</span><span class="tag">grafik</span>
+    <p>Pünktlich zu Heiligabend hat das Spiel ein neues Gewand: Der Weihnachtsmann ist krank, der Osterhase übernimmt. Aus Gartenzäunen wurden Zuckerstangen, aus Frühling und Sommer eine Winternacht in vier Stimmungen, von der Abenddämmerung über das Polarlicht bis zum Weihnachtsmorgen.</p>
+    <p>Die größte Neuerung sieht man erst nach dem ersten Absturz: Jeder Lauf lässt sich als Link verschicken. Die Strecke entsteht aus einem Startwert, und die Simulation rechnet auf jedem Gerät exakt gleich. Es genügt also, den Startwert und die Zeitpunkte der Tipps zu speichern, um einen kompletten Flug nachzuspielen. Das passt in rund hundert Zeichen hinter dem <code>#</code> der Adresse. Beim Empfänger fliegt der Absender als Geist mit, ohne Konto und ohne Server.</p>
+    <p>Neu sind außerdem Geschenke, ein Stern, der unverwundbar macht, fünf Figuren und eine Strecke des Tages, im Advent mit Türchennummer. Das Spiel füllt jetzt den ganzen Bildschirm in nativer Auflösung, der Punkt, der seit April auf der Liste stand. Die Musik kommt nicht mehr aus einer 2,9-MB-Datei, sondern wird im Browser erzeugt: drei gemeinfreie Weihnachtslieder als Chiptune, die mit dem Tempo schneller werden.</p>
+    <p>Beim Umbau fiel ein alter Fehler auf: Der Höhenunterschied zwischen zwei Lücken war nie begrenzt. Bei hohem Tempo konnten so Strecken entstehen, die kaum zu fliegen waren. Jetzt richtet sich der Abstand nach der verfügbaren Flugzeit. Die Osterversion bleibt unter <a href="ostern.html">Easter Hop</a> spielbar, und die Artikel zeigen weiterhin auf ihren Code.</p>
+  </article>
 
   <!-- EINTRAG: August 2026 — AdSense abgeblasen -->
   <article class="entry">
@@ -241,10 +253,11 @@
 </main>
 
 <footer>
-  <p>&copy; 2026 Easter Hop &mdash; Peter Jacob, Hamburg</p>
+  <p>&copy; 2026 Peter Jacob, Hamburg</p>
   <p>
     <a href="index.html">Start</a>
     <a href="play.html">Spielen</a>
+    <a href="ostern.html">Easter Hop</a>
     <a href="tipps.html">Tipps</a>
     <a href="technik.html">Technik</a>
     <a href="warum-browser-games.html">Blog</a>

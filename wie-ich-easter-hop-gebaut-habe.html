@@ -28,11 +28,12 @@
   }
 }
 </script>
+<link rel="icon" type="image/png" href="./assets/icon-192.png">
 <link rel="stylesheet" href="./assets/seiten.css">
 <style>
   .toc {
-    background: rgba(232, 245, 233, 0.7);
-    border: 1px solid rgba(74, 140, 48, 0.18);
+    background: rgba(248, 251, 255, 0.85);
+    border: 1px solid rgba(27, 31, 88, 0.18);
     padding: 20px 24px;
     margin: 0 0 40px;
   }
@@ -41,7 +42,7 @@
     font-size: 11px;
     display: block;
     margin-bottom: 10px;
-    color: var(--spring-dark);
+    color: var(--nacht);
   }
   .toc ol { margin-bottom: 0; font-size: 13px; }
   .toc a { text-decoration: none; }
@@ -75,8 +76,13 @@
     </div>
   </div>
 
-  <p>Dieser Artikel ist der Text, den ich selbst gern gefunden hätte, bevor ich angefangen habe: eine vollständige, ehrliche Anleitung, wie ein kleines Browserspiel wirklich entsteht. Nicht als Tutorial mit perfekten Schritten, sondern so, wie es tatsächlich gelaufen ist — inklusive der Abende, an denen nichts funktioniert hat. Am Ende steht <a href="play.html">Easter Hop</a>: ein Flappy-Bird-Klon mit Osterhase, der in einer einzigen HTML-Datei lebt, ohne Framework, ohne Build-Tool, ohne eine einzige Bilddatei.</p>
-  <p>Jeder Code-Ausschnitt hier stammt unverändert aus dem Spiel. Du kannst alles im Quelltext von <a href="play.html">play.html</a> nachlesen — das ist Absicht und Teil des Konzepts.</p>
+  <div class="callout">
+    <strong>Gehört zur Osterversion</strong>
+    Dieser Text und sein Code beschreiben <a href="ostern.html">Easter Hop</a>, das hier weiterhin spielbar ist. Gerade läuft die Weihnachtsversion: <a href="play.html">Ho Ho Hop</a>.
+  </div>
+
+  <p>Dieser Artikel ist der Text, den ich selbst gern gefunden hätte, bevor ich angefangen habe: eine vollständige, ehrliche Anleitung, wie ein kleines Browserspiel wirklich entsteht. Nicht als Tutorial mit perfekten Schritten, sondern so, wie es tatsächlich gelaufen ist — inklusive der Abende, an denen nichts funktioniert hat. Am Ende steht <a href="ostern.html">Easter Hop</a>: ein Flappy-Bird-Klon mit Osterhase, der in einer einzigen HTML-Datei lebt, ohne Framework, ohne Build-Tool, ohne eine einzige Bilddatei.</p>
+  <p>Jeder Code-Ausschnitt hier stammt unverändert aus dem Spiel. Du kannst alles im Quelltext von <a href="ostern.html">ostern.html</a> nachlesen — das ist Absicht und Teil des Konzepts.</p>
 
   <div class="toc">
     <strong>Inhalt</strong>
@@ -223,7 +229,7 @@ function getScrollSpeed(score) { return Math.min(5.0, 2.5 + score * 0.04); }</co
     <li><strong>Audio zuerst simpel denken.</strong> Anderthalb Tage Web-Audio-Kampf, dann war die Lösung ein <code>&lt;audio&gt;</code>-Tag. Erst die einfache Lösung ausreizen.</li>
     <li><strong>Früher veröffentlichen.</strong> Die wertvollsten Erkenntnisse kamen von echten Spielern auf echten Geräten — jede Woche, die das Spiel privat blieb, war eine Woche ohne dieses Feedback.</li>
   </ul>
-  <p>Und die eine Sache, die ich exakt wieder so machen würde: die Eine-Datei-Regel. Sie hat aus einem Projekt, das auf dem Festplatten-Friedhof hätte enden können, ein fertiges Spiel gemacht, das <a href="play.html">jeder sofort spielen kann</a>. Mehr über den Menschen dahinter steht auf der <a href="ueber-mich.html">Über-mich-Seite</a> — und wenn du selbst etwas baust und Fragen hast: <a href="mailto:peter@jacobdigital.de">Schreib mir</a>. Über Post zu diesem Artikel freue ich mich wirklich.</p>
+  <p>Und die eine Sache, die ich exakt wieder so machen würde: die Eine-Datei-Regel. Sie hat aus einem Projekt, das auf dem Festplatten-Friedhof hätte enden können, ein fertiges Spiel gemacht, das <a href="ostern.html">jeder sofort spielen kann</a>. Mehr über den Menschen dahinter steht auf der <a href="ueber-mich.html">Über-mich-Seite</a> — und wenn du selbst etwas baust und Fragen hast: <a href="mailto:peter@jacobdigital.de">Schreib mir</a>. Über Post zu diesem Artikel freue ich mich wirklich.</p>
 
   <div class="author-box">
     <img class="avatar" src="./assets/avatar-peter.svg" alt="" width="56" height="56">
@@ -235,10 +241,11 @@ function getScrollSpeed(score) { return Math.min(5.0, 2.5 + score * 0.04); }</co
 </main>
 
 <footer>
-  <p>&copy; 2026 Easter Hop &mdash; Peter Jacob, Hamburg</p>
+  <p>&copy; 2026 Peter Jacob, Hamburg</p>
   <p>
     <a href="index.html">Start</a>
     <a href="play.html">Spielen</a>
+    <a href="ostern.html">Easter Hop</a>
     <a href="tipps.html">Tipps</a>
     <a href="technik.html">Technik</a>
     <a href="warum-browser-games.html">Blog</a>
