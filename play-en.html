@@ -1429,10 +1429,19 @@ const SB_HEADERS = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content
 const SAISON = `${heute.getMonth() >= 10 ? heute.getFullYear() : heute.getFullYear() - 1}-11-15`;
 let bestenliste = null;
 
+// Jeder Name zählt einmal, mit seinem besten Ergebnis (die Einträge kommen absteigend sortiert)
+function besteJeName(eintraege) {
+  const beste = new Map();
+  for (const e of eintraege) {
+    const name = cleanName(String(e.name)) || 'BUNNY';
+    if (!beste.has(name)) beste.set(name, { name, score: e.score });
+  }
+  return [...beste.values()].slice(0, 5);
+}
 async function ladeBestenliste() {
   try {
-    const res = await fetch(`${SB_URL}/rest/v1/scores?select=name,score&created_at=gte.${SAISON}&order=score.desc&limit=5`, { headers: SB_HEADERS });
-    if (res.ok) bestenliste = await res.json();
+    const res = await fetch(`${SB_URL}/rest/v1/scores?select=name,score&created_at=gte.${SAISON}&order=score.desc&limit=500`, { headers: SB_HEADERS });
+    if (res.ok) bestenliste = besteJeName(await res.json());
   } catch {}
 }
 async function trageEin(name, punkte) {
@@ -1786,7 +1795,7 @@ function zeigeListe(punkte) {
   if (!bestenliste) return;
   $('bl-liste').replaceChildren(...bestenliste.map((e, i) => {
     const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
-    a.textContent = `${i + 1}. ${cleanName(String(e.name)) || 'BUNNY'}`; b.textContent = e.score;
+    a.textContent = `${i + 1}. ${e.name}`; b.textContent = e.score;
     li.append(a, b);
     return li;
   }));
@@ -1951,6 +1960,8 @@ function verdrahte() {
   $('btn-eintragen').onclick = async () => {
     const name = leseName();
     if (!name) return;
+    const schon = bestenliste.find(e => e.name === name);
+    if (schon && schon.score >= lauf.punkte) { toast(`${name} is already listed with ${schon.score}.`); return; }
     $('btn-eintragen').hidden = true;
     try { await trageEin(name, lauf.punkte); lauf.eingetragen = true; toast('Score added.'); }
     catch { toast('The leaderboard is not responding. Please try again later.'); }

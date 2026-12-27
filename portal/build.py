@@ -94,6 +94,7 @@ TEXTE = [
     ("'Kopiert. Jetzt in WhatsApp oder eine Mail einfügen.' : 'Kopieren hat nicht geklappt. Versuch es mit „Als Bild teilen“.'", "'Copied. Now paste it into a chat.' : 'Copying failed. Try “Share as image” instead.'"),
     ('`${name}: Schaffst du mehr?`', '`${name}: beat this!`'),
     ("'Bild gespeichert.'", "'Image saved.'"), ("'Eingetragen.'", "'Score added.'"),
+    ('`${name} steht schon mit ${schon.score} in der Liste.`', '`${name} is already listed with ${schon.score}.`'),
     ("'Die Bestenliste antwortet gerade nicht. Bitte später nochmal.'", "'The leaderboard is not responding. Please try again later.'"),
     ("'Dieser Herausforderungs-Link ist unvollständig. Frei spielen geht trotzdem.'", "'This challenge link is incomplete. You can still play solo.'"),
 ]
